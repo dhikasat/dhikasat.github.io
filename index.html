@@ -1,371 +1,70 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Portfolio of Andhika Satria - Computer Science Fresh Graduate from Universitas Brawijaya, specializing in Web Development, Data Science & Business Intelligence." />
-    <meta property="og:title" content="Dhikasat's Portfolio" />
-    <meta property="og:description" content="Portfolio of Andhika Satria - Computer Science Fresh Graduate from Universitas Brawijaya" />
-    <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
-      rel="stylesheet"
-    />
-    <link href="./dist/output.css" rel="stylesheet" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css"
-    />
-    <script>document.documentElement.classList.add('js')</script>
-    <title>Dhikasat's Portfolio</title>
-  </head>
-  <body class="bg-white pt-8">
-    <header class="w-full h-16 border-b">
-      <div
-        class="container px-4 md:px-2 h-full mx-auto flex justify-between items-center font-semibold py-2"
-      >
-        <a href="#" class="text-4xl font-bold">Dhikasat's Portfolio</a>
-        <ul
-          id="menu"
-          class="hidden fixed top-0 right-0 px-10 py-16 bg-black z-50 md:relative md:flex md:p-0 md:bg-transparent md:flex-row md:space-x-6"
-        >
-          <li class="md:hidden z-90 fixed top-4 right-6">
-            <a
-              href="javascript:void(0)"
-              class="text-right text-white text-4xl"
-              onclick="toggleMenu()"
-            >&times;</a>
-          </li>
-          <li class="py-2 bg-black text-white text-center font-bold md:flex hover:bg-blue-800 hover:text-white">
-            <a href="#about" class="md:px-8 lg:px-12">About</a>
-          </li>
-          <li class="py-2 bg-black text-white text-center font-bold md:flex hover:bg-blue-800 hover:text-white">
-            <a href="#education" class="md:px-8 lg:px-12">Education</a>
-          </li>
-          <li class="py-2 bg-black text-white text-center font-bold md:flex hover:bg-blue-800 hover:text-white">
-            <a href="#experience" class="md:px-8 lg:px-12">Experiences</a>
-          </li>
-          <li class="py-2 bg-black text-white text-center font-bold md:flex hover:bg-blue-800 hover:text-white">
-            <a href="#works" class="md:px-8 lg:px-12">Portfolio</a>
-          </li>
-          <li class="py-2 bg-black text-white text-center font-bold md:flex hover:bg-blue-800 hover:text-white">
-            <a href="#contact" class="md:px-8 lg:px-12">Contact</a>
-          </li>
-        </ul>
-        <div class="flex items-center md:hidden">
-          <button
-            class="text-4xl font-semibold opacity-70 hover:opacity-100 duration-300"
-            onclick="toggleMenu()"
-          >
-            &#9776;
-          </button>
-        </div>
-      </div>
-    </header>
-
-      <section id="about" class="flex flex-row justify-center flex-wrap xl:flex my-20 sm:my-36 mx-auto">
-        <img src="./img/livin.jpg" class="w-full sm:h-[600px] sm:w-96 py-12 shadow-lg" alt="Profile photo" />
-        <div class="w-96 md:w-1/2 md:pl-8 lg:pl-20 my-16 sm:my-0">
-          <h1 class="font-bold text-2xl md:text-3xl lg:text-4xl">
-            Hi, It's me Dhika
-          </h1>
-          <h2 class="font-bold sm:text-lg lg:text-xl sm:py-1 py-1 lg:py-4">
-            Fresh Graduate of <a class="text-blue-800 duration-300 hover:text-black" href="https://ub.ac.id/">Universitas Brawijaya</a>
-          </h2>
-          <p class="py-2 md:py-8 lg:py-10 text-md lg:text-lg">
-            <b>What's Up! I'm Andhika Satria, a Computer Science Fresh Graduate specializing in Information Technology Education.</b>
-            <br />
-            <span id="dots">...</span>
-            <span id="more" class="hidden">Okay, let me tell a little story about myself. So, I'm a local resident who's lived in Malang for 23 years. My hobbies include playing games, listening to music, reading books, and exercising.<br /><br />
-            Being organized in college and continuing to deepen my understanding of IT is one way for me to explore new things and learn to stay consistent with my chosen career. <br /><br />
-            So, here I am and stay tuned on this website. Thank You!</span>
-          </p>
-
-          <div class="mt-10 flex flex-wrap gap-4">
-            <button onclick="toggleText()" id="rdm" class="bg-blue-800 py-3 px-6 text-white font-bold mr-8 sm:mr-16 mt-4 sm:mt-0 hover:bg-black md:flex hover:text-white">
-              Read More
-            </button>
-            <a href="https://drive.google.com/file/d/1IJ3klv9w085SubFYjaJHruE1tAw74U24/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-              <button class="mt-4 sm:mt-0 border border-blue-800 py-3 px-6 text-blue-800 font-bold hover:bg-black hover:text-white">
-                Curriculum Vitae
-              </button>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <div
-        class="text-center text-white py-28 delay-[300ms] duration-[600ms] taos:[transform:translate3d(0,200px,0)_scale(0.6)] taos:opacity-0" data-taos-offset="300"
-        id="quotes"
-      >
-        <h1 class="font-bold text-4xl">
-          <hr>“Knowing yourself is the beginning of all wisdom”<hr>
-        </h1>
-      </div>
-
-      <section id="education" class="text">
-        <h1 class="pt-12 ml-auto sm:ml-24 font-bold text-4xl">Education</h1>
-        <div class="mt-8 mx-auto">
-          <ul class="pt-12 ml-auto sm:ml-24 lg:py-4 font-semibold">
-            <li class="text-xl" style="list-style-type: disc;">
-              Bachelor of Information Technology Education at <a class="text-blue-800 hover:text-black" href="https://filkom.ub.ac.id/">Brawijaya University</a>
-              <h1 class="pt-4">Final GPA: 3.62/4.00 (144 credits)</h1>
-              <p class="pt-2">Experienced in Web Development, Data Science, and Business Intelligence</p>
-            </li>
-
-            <ul class="pt-12 ml-auto sm:ml-24 lg:py-4 font-semibold">
-              <li class="text-xl" style="list-style-type: disc;">Actively participated in the faculty student organization, BEM FILKOM UB for 3 periods</li>
-              <li class="text-xl" style="list-style-type: disc;">Engaged in a faculty-level sports organization, BIOS FILKOM UB for 1 period</li>
-              <li class="text-xl" style="list-style-type: disc;">Took part in various faculty-level event committees</li>
-              <li class="text-xl" style="list-style-type: disc;">Actively involved in faculty research projects under the guidance of lecturers</li>
-              <li class="text-xl" style="list-style-type: disc;">Worked as a teaching assistant for both practical and theoretical classes</li>
-              <li class="text-xl" style="list-style-type: disc;">Served as a coordinator member in the MMD 1000 Desa UB program in 2023</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" class="bg-gray-200">
-        <h1 class="pt-12 ml-auto sm:ml-24 font-bold text-4xl">Work Experiences</h1>
-        <div class="justify-center py-20 flex flex-wrap mx-auto">
-
-          <div
-            class="card bg-black w-96 sm:w-60 sm:h-96 sm:mr-12 mb-16 text-white p-5 hover:bg-blue-800 transition duration-300"
-          >
-            <h4>August 2025 - Present</h4>
-            <h1 class="text-xl font-bold pt-8">Associate of the CEO of the Branch</h1>
-            <hr />
-            <h2><a href="https://www.bankmandiri.co.id/" class="text-blue-800 hover:text-white">PT Bank Mandiri</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Assisted with customer and banking product services</li>
-                <li class="text-sm">Conducted credit analysis and marketing</li>
-                <li class="text-sm">Supported branch operations</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-black w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-white p-5 hover:bg-blue-800 transition duration-300"
-          >
-            <h4>December 2024 - Present</h4>
-            <h1 class="text-xl font-bold pt-8">Class Manager</h1>
-            <h2>Data Science & Analyst</h2>
-            <hr />
-            <h2><a href="https://dibimbing.id/" class="text-blue-800 hover:text-white">dibimbing.id</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Managed and supported a batch of 41 students</li>
-                <li class="text-sm">Conducted weekly class moderation</li>
-                <li class="text-sm">Boosted student engagement</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-black w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-white p-5 hover:bg-blue-800 transition duration-300"
-          >
-            <h4>August - December 2024</h4>
-            <h1 class="text-xl font-bold pt-8">Laboratory Assistant</h1>
-            <h2>Digital Learning Environment</h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Coordinating a practical class consisting of 41 students</li>
-                <li class="text-sm">Create practical modules</li>
-                <li class="text-sm">Providing LMS for practicums</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-black w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-white p-5 hover:bg-blue-800 transition duration-300"
-          >
-            <h4>August - December 2023</h4>
-            <h1 class="text-xl font-bold pt-8">Class Assistant</h1>
-            <h2><a href="https://dibimbing.id/" class="text-blue-800 hover:text-white">User Experience and Interface Evaluation</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Coordinate a student exchange class of 20 students</li>
-                <li class="text-sm">Create a learning summary portal</li>
-                <li class="text-sm">Guide the continuity of the class</li>
-              </ul>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section id="organizations" class="bg-gray-200">
-        <h1 class="pt-12 ml-auto sm:ml-24 font-bold text-4xl">Organizational Experiences</h1>
-        <div class="justify-center py-20 flex flex-wrap mx-auto">
-
-          <div
-            class="card bg-gray-400 w-96 sm:w-60 sm:h-96 sm:mr-12 mb-16 text-black p-5 hover:text-white hover:bg-blue-800 transition duration-300"
-          >
-            <h4>January 2024 - January 2025</h4>
-            <h1 class="text-xl font-bold pt-8">President</h1>
-            <h2><a href="https://bemfilkom.ub.ac.id/" class="text-blue-800 hover:text-white">BEM ARTHAKARA 2024</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">As a leader and coordinating 6 ministries and 3 bureaus engaged in the fields of Development, Services, Devotion and Movement</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-gray-400 w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-black p-5 hover:text-white hover:bg-blue-800 transition duration-300"
-          >
-            <h4>January 2023 - January 2024</h4>
-            <h1 class="text-xl font-bold pt-8">Minister of HRD</h1>
-            <h2><a href="https://bemfilkom.ub.ac.id/2023/" class="text-blue-800 hover:text-white">BEM NAWASENA 2023</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Responsible for the ongoing implementation of the Faculty's PSDM work program regarding student cadre development & student development and empowerment</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-gray-400 w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-black p-5 hover:text-white hover:bg-blue-800 transition duration-300"
-          >
-            <h4>February 2022 - December 2022</h4>
-            <h1 class="text-xl font-bold pt-8">Staff of HRD</h1>
-            <h2><a href="https://bemfilkom.ub.ac.id/2022/" class="text-blue-800 hover:text-white">BEM ARYAKARSA 2022</a></h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Chief Executive of the 4.0 Cadre Development Workshop</li>
-                <br />
-                <li class="text-sm">Person in charge of PKKMB & Startup Academy 2022</li>
-              </ul>
-            </div>
-          </div>
-
-          <div
-            class="card bg-gray-400 w-96 sm:w-60 sm:h-96 sm:mr-12 mb-12 text-black p-5 hover:text-white hover:bg-blue-800 transition duration-300"
-          >
-            <h4>January 2022 - January 2023</h4>
-            <h1 class="text-xl font-bold pt-8">Basketball Staff</h1>
-            <h2>BIOS JAIKARA 2022</h2>
-            <div class="pt-10 px-4">
-              <ul style="list-style-type: disc;">
-                <li class="text-sm">Carrying out filing related to correspondence required for competition activities</li>
-              </ul>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section id="volunteering" class="bg-gray-200">
-        <div class="flex justify-start mx-auto mt-[-135px] mb-20">
-          <div class="mt-[80px]">
-            <h2 class="pt-12 ml-auto sm:ml-24 font-bold text-4xl">
-              Volunteering & Other Experiences
-            </h2>
-            <div class="mt-5 mb-10">
-              <ul class="pt-12 ml-auto sm:ml-24 lg:py-4 font-semibold">
-                <li class="text-xl" style="list-style-type: disc;">Committee Member at <a href="https://www.instagram.com/pmc_indonesia?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="text-blue-800 hover:text-white">Project Management Challenge</a> 2024</li>
-                <li class="text-xl" style="list-style-type: disc;">Usher at 12th International Symposium & Exhibition on Project Management (SYMEX 2024)</li>
-                <li class="text-xl" style="list-style-type: disc;">Deputy Head of the Events Division <a href="https://instagram.com/pk2maba_filkom?igshid=YmMyMTA2M2Y=" class="text-blue-800 hover:text-white">PKKMB & Startup Academy 2022</a></li>
-                <li class="text-xl" style="list-style-type: disc;">Deputy Head of the Events Division <a href="https://instagram.com/infinite.ub?igshid=YmMyMTA2M2Y=" class="text-blue-800 hover:text-white">INFINITE 2022</a></li>
-                <li class="text-xl" style="list-style-type: disc;">Head of Field Coordinator Division <a href="https://instagram.com/genesispti_ub?igshid=YmMyMTA2M2Y=" class="text-blue-800 hover:text-white">GENESIS 8.0</a></li>
-                <li class="text-xl" style="list-style-type: disc;">PIC Creative Division International Conference of Asian Student 2023</li>
-                <li class="text-xl" style="list-style-type: disc;">Volunteer Peer Conselor of Rekan Melangkah</li>
-                <li class="text-xl" style="list-style-type: disc;">Staff Events <a href="https://www.instagram.com/glovisco_brawijaya?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="text-blue-800 hover:text-white">GLOVISCO</a></li>
-                <li class="text-xl" style="list-style-type: disc;">Coordinator Steering Committee PKKMB & Startup Academy 2023</li>
-                <li class="text-xl" style="list-style-type: disc;">MC Preneurs Talk #2</li>
-                <li class="text-xl" style="list-style-type: disc;">MC FILKOM Virtual Open House 2022</li>
-                <li class="text-xl" style="list-style-type: disc;">MC Middle-level Student Management Skills Training (LKMM-TM) 2022</li>
-                <li class="text-xl" style="list-style-type: disc;">Moderator LKMM-TD GENESIS 8.0</li>
-                <li class="text-xl" style="list-style-type: disc;">Moderator Social Campaign 2022</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="works" class="bg-white">
-        <h1 class="pt-12 ml-auto sm:ml-24 font-bold text-4xl">Portfolio</h1>
-        <div class="mx-auto py-20 mt-16">
-          <div>
-            <h2 class="font-semibold sm:text-lg lg:text-xl sm:py-1 py-1 lg:py-4">
-              Click here for details <a href="https://www.canva.com/design/DAGwniw_ONo/R_bwPVLHgq_odO6gKWakIw/view?utm_content=DAGwniw_ONo&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hb24ef35cba" target="_blank" rel="noopener noreferrer" class="text-blue-800 hover:text-white">
-                Projects Portfolio &RightArrow;
-              </a>
-            </h2>
-          </div>
-          <br /><br />
-          <img src="./img/portfolio.png" alt="Portfolio projects overview" width="1920" />
-        </div>
-      </section>
-
-      <footer class="bg-gray-200 w-full py-16" id="contact">
-        <h1 class="text-2xl font-bold text-center">Get in Touch &hearts;</h1>
-        <div class="flex justify-center py-6">
-          <a href="https://www.instagram.com/dhikasat_/" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-instagram text-xl px-2"></i>
-          </a>
-          <a href="https://www.linkedin.com/in/dhikasat/" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-linkedin text-xl px-2"></i>
-          </a>
-          <a href="https://www.youtube.com/channel/UCzOz7B4KXHGoaKff8am37ag" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-youtube text-xl px-2"></i>
-          </a>
-          <a href="mailto:dhikasat@gmail.com">
-            <i class="bi bi-envelope text-xl px-2"></i>
-          </a>
-        </div>
-        <div class="pt-10">
-          <p class="text-center text-sm font-semibold">
-            &copy; Copyright 2024, Made with &#9826; Dhikasat
-          </p>
-        </div>
-      </footer>
-
-    <script async src="https://unpkg.com/taos@1.0.2/dist/taos.js"></script>
-    <script>
-      // Smooth scroll behavior
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-          e.preventDefault();
-          const target = document.querySelector(this.getAttribute('href'));
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth' });
-            // Close mobile menu if open
-            const menu = document.getElementById("menu");
-            if (menu && !menu.classList.contains('hidden')) {
-              menu.classList.add("hidden");
-              menu.classList.remove("w-full", "h-screen");
-            }
-          }
-        });
-      });
-
-      var menu = document.getElementById("menu");
-      function toggleMenu() {
-        menu.classList.toggle("hidden");
-        menu.classList.toggle("w-full");
-        menu.classList.toggle("h-screen");
-      }
-      function toggleText() {
-        var dots = document.getElementById("dots");
-        var moreText = document.getElementById("more");
-        var button = document.getElementById("rdm");
-
-        if (dots.classList.contains("hidden")) {
-            dots.classList.remove("hidden");
-            moreText.classList.add("hidden");
-            button.innerHTML = "Read More";
-        } else {
-            dots.classList.add("hidden");
-            moreText.classList.remove("hidden");
-            button.innerHTML = "Back";
-        }
-      }
-    </script>
-  </body>
-</html>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#152e2b"><meta name="description" content="Jelajahi Pulau Karya, pulau rekaan tempat Andhika Satria memamerkan aplikasi, website, dan proyek data. Susuri jalur dari galeri ke pantai, kebun kopi, dan danau.">
+<title>Pulau Karya — Portofolio Andhika Satria</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23172f2b'/%3E%3Cpath d='M8 33 21 12l5 8 3-4 11 17z' fill='%23d3ed9b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="activities.css">
+</head>
+<body>
+<a class="skip-map" href="#map-canvas">Langsung ke peta</a>
+<header class="nav">
+  <a class="brand" href="#peta" aria-label="Dhikasat Play, peta"><span class="logo" data-icon="mountain"></span><b>dhikasat<span>/play</span></b></a>
+  <nav aria-label="Menu utama">
+    <button id="nav-map" type="button" class="nav-current" data-action="map"><i data-icon="map"></i><span>Peta</span></button>
+    <button type="button" data-action="catalog"><i data-icon="grid"></i><span>Koleksi</span></button>
+    <button type="button" data-action="passport"><i data-icon="passport"></i><span>Paspor</span><small id="header-count">0/10</small></button>
+  </nav>
+  <div class="world-settings" role="group" aria-label="Pengaturan game">
+    <button class="locale-button" id="language-toggle" type="button" data-language="id" aria-label="Ganti bahasa ke Inggris"><span lang="id">ID</span><span class="locale-divider" aria-hidden="true">/</span><span lang="en">EN</span></button>
+    <button class="time-button" id="time-toggle" type="button" aria-pressed="false" aria-label="Mode malam"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g class="time-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path class="time-moon" d="M20.6 14a8.8 8.8 0 0 1-10.5-10.5A9 9 0 1 0 20.6 14Z"/></svg><span data-time-label>Siang</span></button>
+  </div>
+  <button class="profile" data-action="profile" type="button" aria-label="Profil Andhika Satria"><span class="avatar-letter">A</span><span>Andhika Satria</span></button>
+</header>
+<main id="peta" class="shell">
+<aside class="rail" aria-label="Catatan ekspedisi">
+  <div class="rail-top"><div class="byline">Portofolio <span>Andhika Satria</span></div>
+  <h1>Pulau Karya</h1>
+  <p id="lead">Di galeri beratap merah ada Reloc, Drippy, dan OmniFlow. Dari halaman galeri, kamu bisa berjalan ke kebun kopi atau mencari Jingga di belakang bengkel.</p>
+  <button class="primary start" id="start" type="button"><i data-icon="play"></i><span>Mulai bermain</span></button><button class="directory-open" type="button" data-action="directory"><i data-icon="map"></i>Pilih tujuan</button><button id="trail-button" class="trail-button" type="button" data-action="trails" hidden><i data-icon="pin"></i>Jalur jalan kaki</button></div>
+  <section class="route"><div class="route-title"><h2>Tiga galeri karya</h2><span id="route-count">0 / 3</span></div><div id="station-list"></div></section>
+  <section class="hunt-menu" aria-label="Safari foto"><button id="hunt-button" type="button"><i data-icon="camera"></i><span>Safari foto Jingga</span></button><button id="album-button" type="button" aria-label="Buka album foto Jingga">Album <span id="album-count">0/3</span></button></section>
+  <div class="rail-foot"><button type="button" data-action="help"><i data-icon="controller"></i>Panduan bermain</button><button type="button" data-action="profile" aria-label="Profil Andhika"><i data-icon="person"></i></button></div>
+</aside>
+<section class="stage" id="stage" aria-label="Peta permainan Pulau Karya dalam 3D">
+  <canvas id="map-canvas" aria-label="Peta Pulau Karya. Bergerak dengan WASD atau tombol panah. Tekan E untuk berinteraksi." tabindex="0"></canvas>
+  <div class="hud-top"><div class="map-title"><span id="mode-label">Peta pulau</span></div><div class="map-tools">
+    <button type="button" data-action="turn-left" aria-label="Putar kamera ke kiri" title="Putar kamera ke kiri"><i data-icon="rotate-left"></i></button>
+    <button type="button" data-action="view" id="view-switch" aria-label="Ubah sudut pandang" title="Ubah sudut pandang"><i data-icon="camera"></i><span id="view-word">Peta</span></button>
+    <button type="button" data-action="turn-right" aria-label="Putar kamera ke kanan" title="Putar kamera ke kanan"><i data-icon="rotate-right"></i></button>
+  </div></div>
+  <div id="doorway" aria-hidden="true"></div>
+  <div class="pins" id="island-pins"></div>
+  <button type="button" id="mini-chart" title="Buka peta pulau" aria-label="Buka peta pulau" hidden><canvas width="168" height="100" aria-hidden="true"></canvas></button>
+  <div id="route-strip" hidden><span id="route-name"></span><span id="route-metres"></span><button type="button" id="route-stop" aria-label="Batalkan perjalanan">×</button></div>
+  <div class="pins" id="gallery-pins"></div>
+  <button class="room-exit" id="room-exit" type="button" hidden>← Keluar pos</button>
+  <section id="exhibit-card" class="exhibit-card" aria-label="Keterangan karya" hidden><span id="exhibit-type"></span><h2 id="exhibit-title" tabindex="-1"></h2><p id="exhibit-copy"></p><div id="exhibit-actions"></div></section>
+  <div class="finder" id="finder" hidden aria-hidden="true"></div>
+  <section class="photo-panel" id="photo-panel" aria-label="Kamera Jingga" hidden><strong>Potret Jingga</strong><span>Jepret saat jarum masuk bidang hijau.</span><div class="meter"><i id="needle"></i></div><div><button type="button" class="primary" id="shutter">Jepret</button><button type="button" class="soft" id="camera-close">Batal</button></div></section>
+  <button class="pos-pin cat-pin" id="cat-pin" type="button" hidden aria-label="Hampiri Jingga"><i></i>Jingga</button>
+  <div class="goal-tag" id="goal-tag" hidden></div>
+  <div class="load" id="loading" role="status">Membuka peta 3D…</div>
+  <div id="compat" class="compat" hidden><h2>Peta 3D belum bisa ditampilkan</h2><p id="compat-detail">Perangkat ini memerlukan WebGL untuk memainkan Pulau Karya.</p><button type="button" class="primary" data-action="catalog">Buka koleksi karya</button></div>
+  <div class="hud-bottom"><div class="compass" aria-label="Arah utara"><span>U</span><i id="north" data-icon="north"></i></div><p class="map-instruction" id="instruction">Pilih kawasan untuk melihat tujuannya.</p>
+    <button class="hud-help" data-action="help" type="button" aria-label="Panduan kontrol"><i data-icon="help"></i></button></div>
+  <div class="joystick" id="joystick" hidden role="group" aria-label="Stik gerak sentuh"><span class="joystick-knob"></span></div>
+  <div class="field-actions">
+    <button type="button" class="interact toy-play" id="toy-play" hidden><kbd>F</kbd><span>Gulirkan mainan</span></button>
+    <button type="button" class="interact" id="interact" hidden><kbd>E</kbd><span id="act-word">Interaksi</span></button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</section>
+</main>
+<div class="footline"><span><i data-icon="pin"></i><span id="foot-state">Pulau Karya</span></span><span id="foot-controls">WASD / panah · Gerak &nbsp; E · Interaksi</span></div>
+<dialog id="activity-board"></dialog>
+<dialog id="panel" aria-labelledby="dialog-title"><div class="dlg-strip"><span id="dialog-kicker"></span><button type="button" data-action="close" aria-label="Tutup"><i data-icon="x"></i></button></div><div id="dialog-content"></div></dialog>
+<noscript><p class="no-js">Aktifkan JavaScript untuk bermain, atau buka <a href="https://reloc.id/">situs tim Reloc</a>.</p></noscript>
+<script src="i18n.js"></script><script src="island-map.js"></script><script src="adventure.js"></script><script src="play.js"></script><script src="engine.js"></script><script src="activities.js"></script><script src="game.js"></script>
+</body></html>
