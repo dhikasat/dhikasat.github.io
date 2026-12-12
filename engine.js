@@ -427,14 +427,16 @@
     band:'#92553c',bag:'#3e7270',pocket:'#66a396',collar:'#f6e3b9',eye:'#272524',shadow:'#6c7c65'
   };
   const sortedColors=Object.fromEntries(Object.entries(palette).map(([key,hex])=>[key,linear(hex)]));
-  function mount(canvas,{asset,extras={},onPick=()=>{},onOrbit=()=>{},onError=()=>{}}={}){
-    const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance',depth:true});
+  function createContext(canvas){
+    return canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance',depth:true});
+  }
+  function mount(canvas,{asset,extras={},gl=createContext(canvas),onPick=()=>{},onOrbit=()=>{},onError=()=>{}}={}){
     if(!gl){const msg='WebGL tidak tersedia di browser ini.';onError(msg);throw Error(msg)}
     const artworks={world:[]};
     const mechanismNames={gate:'Mekanisme/Pintu subak',flow:'Mekanisme/Aliran subak',boat:'Mekanisme/Jukung danau'};
     const fixtures={};
     // Keep the actual Blender glass and lampshades. Mullions, door frames and the brass shades stay opaque.
-    function takeFixture(id,name,material,block){
+    function takeFixture(id,name,material,block,destination=fixtures){
       const pigment=material?.match(/Pigmen · ([a-f0-9]{6})/i)?.[1];
       let type;
       if(name==='Street furniture/Glass lamp shades'&&pigment==='f3d89a')type='lamp';
@@ -443,7 +445,7 @@
       if((name.startsWith('Aplikasi/')||name.startsWith('Website/'))&&pigment==='77a6a3')type='window';
       if(name.startsWith('Data/')&&pigment==='5a8082')type='window';
       if(!type)return false;
-      (fixtures[id+':'+type] ||= []).push(block);
+      (destination[id+':'+type] ||= []).push(block);
       return true;
     }
     const buildings={},lakeParts=[],mechanisms=new Set(Object.values(mechanismNames));
@@ -511,26 +513,6 @@
     for(const name of mechanisms)if(buildings[name])vertices[name]=combine(buildings[name]);
     if(lakeParts.length)vertices.lake=combine(lakeParts);
     const rigs={};
-    for(const [id,source] of Object.entries(extras))if(source){
-      const rigged=id==='cat'||id==='player';
-      const groups=rigged||selections[id]?{}:null;
-      artworks[id]=[];
-      const combined=parseGLB(source,artworks[id],groups,selections[id]?(name,material,block)=>takeFixture(id,name,material,block):null);
-      if(rigged){
-        rigs[id]=[];
-        for(const [name,blocks] of Object.entries(groups)){
-          const meshName=id+':'+name;
-          vertices[meshName]=combine(blocks);rigs[id].push({name,meshName});
-        }
-      }else{
-        vertices['model:'+id]=combined;
-        if(selections[id])for(const [name,blocks] of Object.entries(groups)){
-          if(!/^(Exhibits|Artwork|Lettering)\//.test(name))continue;
-          const item=id==='app'?['reloc','drippy','omniflow'].findIndex(n=>name.toLowerCase().includes(n)):0;
-          if(item>=0)selections[id].push({kind:'exhibit',id:item,blocks});
-        }
-      }
-    }
     for(const [name,blocks] of Object.entries(fixtures))vertices[name]=combine(blocks);
     // Ground-level rays can meet a hillside above the horizon. Use the visible
     // Blender surface for the depth test, including trees in front of a building.
@@ -538,8 +520,8 @@
     for(const blocks of Object.values(buildings)){
       if(!actionable.has(blocks))selections.island.push({kind:null,blocks});
     }
-    for(const candidates of Object.values(selections))for(const candidate of candidates){
-      candidate.blocks=candidate.blocks.map(vertices=>{
+    function boundedBlocks(blocks){
+      return blocks.map(vertices=>{
         const lower=[Infinity,Infinity,Infinity],upper=[-Infinity,-Infinity,-Infinity];
         for(let i=0;i<vertices.length;i+=9)for(let k=0;k<3;k++){
           lower[k]=Math.min(lower[k],vertices[i+k]);upper[k]=Math.max(upper[k],vertices[i+k]);
@@ -547,8 +529,34 @@
         return {vertices,lower,upper};
       });
     }
-    const allArt=Object.values(artworks).flat();
+    for(const candidate of selections.island)candidate.blocks=boundedBlocks(candidate.blocks);
     let buffers=new Map(),programs=[],main,art,shadow,water,sky,lake,shadowTex,shadowDepth,shadowFbo,haveShadow=false,lost=false,disposed=false;
+    function hasModel(id){return Object.hasOwn(artworks,id)}
+    function installModel(id,source){
+      if(disposed||hasModel(id))return;
+      const room=Object.hasOwn(selections,id),rigged=id==='cat'||id==='player';
+      const groups=rigged||room?{}:null;
+      const prints=[],lights={},meshes={};
+      const combined=parseGLB(source,prints,groups,room?(name,mat,block)=>takeFixture(id,name,mat,block,lights):null);
+      if(rigged){
+        rigs[id]=Object.entries(groups).map(([name,blocks])=>{
+          const meshName=id+':'+name;
+          meshes[meshName]=combine(blocks);return {name,meshName};
+        });
+      }else meshes['model:'+id]=combined;
+      if(room)for(const [name,blocks] of Object.entries(groups)){
+        if(!/^(Exhibits|Artwork|Lettering)\//.test(name))continue;
+        const item=id==='app'?['reloc','drippy','omniflow'].findIndex(n=>name.toLowerCase().includes(n)):0;
+        if(item>=0)selections[id].push({kind:'exhibit',id:item,blocks:boundedBlocks(blocks)});
+      }
+      for(const [name,blocks] of Object.entries(lights))meshes[name]=combine(blocks);
+      Object.assign(vertices,meshes);artworks[id]=prints;
+      if(main&&!lost){
+        for(const [name,verts] of Object.entries(meshes))buffers.set(name,makeBuffer(verts));
+        prints.forEach(prepareArtwork);
+      }
+    }
+    for(const [id,source] of Object.entries(extras))if(source)installModel(id,source);
     const dayMatrix=multiply(ortho(123,101,.1,220),lookAt([-52,90,36],[0,0,-9]));
     const moonEye=moonDirection.map(n=>n*109);moonEye[2]-=9;
     const nightMatrix=multiply(ortho(142,105,.1,220),lookAt(moonEye,[0,0,-9]));
@@ -652,10 +660,8 @@
       lost=false;buffers=new Map();programs=[];
       for(const [name,verts] of Object.entries(vertices))buffers.set(name,makeBuffer(verts));
       main=compile(gl,MAIN_V,MAIN_F,'uVP uModel uLight uNormal uTint uEye uBoots uPaws uShadow uHaveShadow uEmissive uIndoor uNight uFixture uGroundDetail',programs);
-      if(allArt.length){
-        art=compile(gl,ART_V,ART_F,'uVP uImage uTint',programs);
-        allArt.forEach(prepareArtwork);
-      }
+      art=compile(gl,ART_V,ART_F,'uVP uImage uTint',programs);
+      Object.values(artworks).flat().forEach(prepareArtwork);
       shadow=compile(gl,SHADOW_V,SHADOW_F,'uVP',programs);
       sky=compile(gl,SKY_V,SKY_F,'uForward uRight uUp uTime uNight uPixelAngle',programs);
       water=compile(gl,WATER_V,WATER_F,'uVP uTime uEye uNight',programs);
@@ -1060,12 +1066,12 @@
       disposed=true;listeners.forEach(remove=>remove());
       if(lost)return;
       for(const b of buffers.values())gl.deleteBuffer(b.buffer);
-      for(const print of allArt){gl.deleteTexture(print.texture);gl.deleteBuffer(print.buffer);}
+      for(const print of Object.values(artworks).flat()){gl.deleteTexture(print.texture);gl.deleteBuffer(print.buffer);}
       programs.forEach(p=>gl.deleteProgram(p));
       gl.deleteFramebuffer(shadowFbo);gl.deleteRenderbuffer(shadowDepth);gl.deleteTexture(shadowTex);
     }
     try{init();draw(0)}catch(error){onError(error.message);destroy();throw error}
-    return {setState,project,footing,draw,axes,zoom,look,watchCat,destroy};
+    return {setState,project,footing,draw,axes,zoom,look,watchCat,installModel,hasModel,destroy};
   }
-  window.IslandEngine={mount};
+  window.IslandEngine={mount,createContext};
 })();

@@ -29,7 +29,7 @@
   function button(cls,label,fn){const n=make('button',cls,label);n.type='button';n.addEventListener('click',fn);return n}
   function external(label,url){const n=make('a','primary',label);n.href=url;n.target='_blank';n.rel='noopener noreferrer';n.append(icon('link'));return n}
   const collection=[
-    {id:'reloc',room:'app',title:'Reloc',type:'Aplikasi · Lokasi',description:'Aku dan tim mengembangkan Reloc untuk membantu orang membandingkan pilihan tempat tinggal. Pengguna bisa membandingkan waktu perjalanan, fasilitas sekitar, dan risiko lokasi sebelum pindah.',url:'https://apps.apple.com/id/app/reloc-find-your-home/id6831507075',label:'Buka App Store'},
+    {id:'reloc',room:'app',title:'Reloc',type:'Aplikasi · Lokasi',description:'Aku dan tim mengembangkan Reloc untuk membandingkan calon tempat tinggal lewat waktu perjalanan, fasilitas sekitar, dan risiko lokasi.',contribution:'Aku mengerjakan tampilan risiko di aplikasi iOS. Aku membatasi arsiran zona bahaya pada wilayah pilihan dan menulis pengujian untuk batas itu, sehingga pengguna bisa melihat bagian wilayah yang terdampak.',url:'https://apps.apple.com/id/app/reloc-find-your-home/id6831507075',label:'Buka App Store'},
     {id:'drippy',room:'app',title:'Drippy',type:'Aplikasi · Kopi',description:'Panduan menyeduh drip bag coffee. Timer tuang membantu pengguna mengikuti tahapan seduh dan mencatat konsumsi kafein.',url:'https://apps.apple.com/id/app/drippy-drip-bag-coffee/id6832218804',label:'Buka App Store'},
     {id:'omni',room:'app',title:'OmniFlow',type:'Aplikasi · Produktivitas',description:'Agenda, timer fokus, dan jurnal pribadi dalam satu aplikasi yang bisa dipakai secara offline.',url:'https://apps.apple.com/id/app/omniflow-planner-journal/id6832288270',label:'Buka App Store'},
     {id:'reloc-web',room:'web',title:'Website Reloc',type:'Website · Produk tim',description:'Situs tim memperkenalkan Reloc lewat cerita kehidupan sehari-hari, cuplikan aplikasi, dan eksplorasi kota yang bisa dicoba langsung.',url:'https://reloc.id/',label:'Kunjungi website'},
@@ -50,6 +50,12 @@
   const discoveries=new Set((Array.isArray(stored.discoveries)?stored.discoveries:[]).map(restoreTrailId).filter(id=>trailById.has(id)));
   let sluiceOpen=stored.sluiceOpen===true;
   let guide=trailById.get(restoreTrailId(stored.guide?.id))||null;
+  const savedDestination=stored.destination;
+  let destination=null;
+  if(!guide){
+    if(ids.includes(savedDestination)||Object.hasOwn(sites,savedDestination))destination=savedDestination;
+    else if((savedDestination==='jingga'||savedDestination===undefined)&&hunt.started&&hunt.album.length<stops.length)destination='jingga';
+  }
   let waypoint=guide?Math.min(guide.path.length-1,Math.max(0,Math.floor(Number(stored.guide?.waypoint)||0))):0;
   let approach=[],approachStep=0;
   let travelView='walk';
@@ -79,7 +85,7 @@
   let active=false,view='map',orbit=0,tracked=ids.includes(stored.tracked)?stored.tracked:'app',engine=null,timer=0,lastTrigger=null,filter='all';
   let anim=0,previous=0,painted=0,lastAction='',joyX=0,joyZ=0,joyId=null,failed=false;
   const keys=new Set(),rows={},panel=$('#panel'),canvas=$('#map-canvas');
-  function save(state){if(resetPending)return;try{localStorage.setItem(storageKey,JSON.stringify({player:state,tracked,hunt,fieldNotes:[...journal],discoveries:[...discoveries],sluiceOpen,guide:guide?{id:guide.id,waypoint}:null}))}catch{}}
+  function save(state){if(resetPending)return;try{localStorage.setItem(storageKey,JSON.stringify({player:state,tracked,hunt,destination,fieldNotes:[...journal],discoveries:[...discoveries],sluiceOpen,guide:guide?{id:guide.id,waypoint}:null}))}catch{}}
   const play=window.IslandPlay.create({initial:stored.player,onChange:save,onEvent:gameEvent});
   const finished=id=>play.state.done.includes(id);
   const next=()=>ids.find(id=>!finished(id))||ids[0];
@@ -87,8 +93,19 @@
   function notify(text){const t=$('#toast');clearTimeout(timer);setWords(t,text);t.hidden=false;timer=setTimeout(()=>{t.hidden=true},2800)}
   function pauseInput(){keys.clear();joyX=joyZ=0;joyId=null;$('#joystick .joystick-knob').style.transform='';}
   function positionGoal(){
+    if(destination==='jingga'){
+      const cat=adventure.cat(simTime,play.state);
+      const point=cat.ready===false?stops[Math.min(hunt.album.length,stops.length-1)]:cat;
+      return {kind:'cat',id:destination,name:'Jingga',x:point.x,z:point.z};
+    }
+    if(Object.hasOwn(sites,destination)){
+      const site=sites[destination];
+      return {kind:'activity',id:destination,name:site.name,...site.position};
+    }
+    if(ids.includes(destination))return {kind:'door',id:destination,name:places[destination].name,...places[destination].door};
     const id=play.state.carried||tracked;
-    return {id,...(play.state.carried===id||finished(id)?places[id].door:places[id].shard)};
+    if(play.state.carried===id||finished(id))return {kind:'door',id,name:places[id].name,...places[id].door};
+    return {kind:'shard',id,name:'Fragmen '+places[id].color,...places[id].shard};
   }
   function markDestination(point,kind='ground',id=null){
     intent={x:point.x,z:point.z,kind,id,room:indoor.room};
@@ -99,6 +116,9 @@
   }
   function stopGuide(){
     guide=null;waypoint=0;approach=[];approachStep=0;
+  }
+  function selectDestination(id){
+    stopGuide();play.cancelRoute();intent=null;destination=id;
   }
   function planApproach(){
     approach=[];approachStep=0;
@@ -129,7 +149,7 @@
   function chooseTrail(trail){
     if(!engine||failed)return;
     if(indoor.room)leaveRoom();
-    cancelPhoto();play.cancelRoute();intent=null;
+    cancelPhoto();selectDestination(null);
     if(!active)begin();
     view=travelView;guide=trail;waypoint=0;
     // Visitors who join a signed trail halfway can continue towards its lookout.
@@ -143,7 +163,7 @@
   function trailMenu(){
     const list=make('div','directory-list');
     for(const t of trails){
-      const entry=button('directory-entry',null,()=>{lastTrigger=canvas;panel.close();chooseTrail(t)});
+      const entry=travelButton('directory-entry',null,()=>chooseTrail(t));
       const words=make('span');
       words.append(make('strong','',t.name),make('small','',t.clue));
       entry.append(words,make('span','route-arrow',discoveries.has(t.id)?'✓':'↗'));list.append(entry);
@@ -154,33 +174,43 @@
     if(!engine||failed)return;
     if(indoor.room){if(indoor.focus!==null){closeExhibit();return}adventure.approachDisplay(0);return}
     if(indoor.aiming){shoot();return}
-    if(active){if(guide){trailMenu();return}const goal=positionGoal();if(routeTo(goal,play.state.carried||finished(goal.id)?'door':'shard',goal.id)){syncUI();notify('Mengikuti jalur menuju '+(play.state.carried||finished(goal.id)?places[goal.id].name:'fragmen '+places[goal.id].color)+'.')}return}
+    if(active){
+      if(guide){trailMenu();return}
+      if(destination==='jingga'){approachCat();return}
+      const goal=positionGoal();
+      if(routeTo(goal,goal.kind,goal.id)){
+        syncUI();notify('Mengikuti jalur menuju '+goal.name+'.');
+        canvas.focus({preventScroll:true});
+      }
+      return;
+    }
     active=true;view=travelView;planApproach();document.body.classList.add('playing');syncUI();canvas.focus({preventScroll:true});restartLoop();
   }
   function stationChoice(id){
     if(!engine||failed)return;
+    loadExtra(id).catch(()=>{}); // Walking gives the selected gallery a head start.
     if(indoor.room)leaveRoom();
     cancelPhoto();
-    stopGuide();tracked=id;save(play.snapshot());
+    selectDestination(id);tracked=id;save(play.snapshot());
     if(!active)begin();
     if(routeTo(places[id].door,'door',id))notify('Berjalan masuk ke '+places[id].name+'.');
-    view=travelView;syncUI();
+    view=travelView;syncUI();canvas.focus({preventScroll:true});
   }
   function activityChoice(id){
     if(!engine||failed)return;
     if(indoor.room)leaveRoom();cancelPhoto();
     if(!active)begin();
-    stopGuide();save(play.snapshot());view=travelView;const site=sites[id];
+    selectDestination(id);save(play.snapshot());view=travelView;const site=sites[id];
     if(Math.hypot(play.state.x-site.position.x,play.state.z-site.position.z)<1.7){openActivity(id);return}
-    if(!routeTo(site.position,'activity',id)){notify('Jalur ke tempat ini belum ditemukan. Ketuk jalan terdekat, lalu pilih kembali tujuanmu.');return}
+    if(!routeTo(site.position,'activity',id)){syncUI();notify('Jalur ke tempat ini belum ditemukan. Ketuk jalan terdekat, lalu pilih kembali tujuanmu.');return}
     syncUI();canvas.focus({preventScroll:true});restartLoop();
   }
   function openActivity(id){
-    play.cancelRoute();intent=null;pauseInput();
+    selectDestination(null);save(play.snapshot());pauseInput();
     $('#route-strip').hidden=true;$('#interact').hidden=true;
     window.IslandActivities.open(id,{host:activityHost,onComplete:won=>{
       journal.add(won);save(play.snapshot());
-    },onClose:()=>{
+    },onProject:project=>openPortfolio('#karya/'+project),onClose:()=>{
       previous=0;syncUI();canvas.focus({preventScroll:true});restartLoop();
     }});
   }
@@ -191,9 +221,7 @@
       const group=make('section','directory-group');
       if(!region)group.append(make('h3','',area.name));
       const add=(name,description,action,played=false)=>{
-        const entry=button('directory-entry',null,()=>{
-          lastTrigger=canvas;panel.close();action();
-        });
+        const entry=travelButton('directory-entry',null,action);
         const t=make('span');t.append(make('strong','',name),make('small','',description));
         entry.append(t,make('span','route-arrow',played?'✓':'↗'));group.append(entry);
       };
@@ -212,7 +240,24 @@
   }
   function roomWorks(){return collection.filter(p=>p.room===indoor.room)}
   function enterRoom(id){
-    intent=null;play.cancelRoute();pauseInput();adventure.enter(id);passage();doorGrace=.42;
+    if(!engine.hasModel(id)){
+      intent=null;play.cancelRoute();pauseInput();
+      const message=make('p','dlg-copy','Menyiapkan ruangan 3D…');
+      show('Galeri',places[id].name,[message,button('soft','Kembali ke peta',()=>panel.close())]);
+      const stillWaiting=()=>panel.open&&message.isConnected;
+      loadExtra(id).then(()=>{
+        if(!stillWaiting())return;
+        lastTrigger=canvas;panel.close();enterRoom(id);
+      }).catch(()=>{
+        if(!stillWaiting())return;
+        show('Galeri',places[id].name,[
+          make('p','dlg-copy','Ruangan belum berhasil dimuat. Coba lagi atau lihat karya di koleksi.'),
+          button('primary','Coba lagi',()=>enterRoom(id)),button('soft','Buka koleksi karya',catalog)
+        ]);
+      });
+      return;
+    }
+    selectDestination(null);save(play.snapshot());pauseInput();adventure.enter(id);passage();doorGrace=.42;
     $('#gallery-pins').replaceChildren();galleryPins.length=0;
     roomWorks().forEach((p,i)=>{
       const pin=button('pos-pin gallery-pin',p.title,()=>adventure.approachDisplay(i));
@@ -228,7 +273,7 @@
     const p=roomWorks()[index];if(!p)return;
     indoor.focus=index;indoor.moving=false;pauseInput();
     setWords($('#exhibit-type'),p.type);setWords($('#exhibit-title'),p.title);setWords($('#exhibit-copy'),p.description);
-    $('#exhibit-actions').replaceChildren(external(p.label,p.url),button('soft','Kembali ke ruangan',closeExhibit));
+    $('#exhibit-actions').replaceChildren(portfolioLink('primary','Lihat detail karya','#karya/'+p.id),button('soft','Kembali ke ruangan',closeExhibit));
     $('#exhibit-card').hidden=false;$('#exhibit-title').focus({preventScroll:true});syncUI();
   }
   function closeExhibit(){
@@ -236,9 +281,11 @@
   }
   function startHunt(){
     if(!engine||failed)return;
-    if(indoor.room)leaveRoom();if(!active)begin();
     if(hunt.album.length===stops.length){album();return}
-    stopGuide();adventure.start();view=travelView;save(play.snapshot());syncUI();notify(stops[hunt.album.length].clue);
+    if(indoor.room)leaveRoom();if(!active)begin();
+    selectDestination('jingga');adventure.start();view=travelView;
+    save(play.snapshot());syncUI();
+    if(!indoor.aiming)approachCat();
   }
   function album(){
     const grid=make('div','photo-grid');stops.forEach((spot,i)=>{
@@ -249,7 +296,8 @@
     });
     const complete=hunt.album.length===stops.length;
     const actions=make('div','dlg-actions');
-    actions.append(button('primary',complete?'Kembali bermain':hunt.started?'Lihat petunjuk':'Mulai safari',()=>{panel.close();if(!complete)startHunt()}));
+    actions.append(complete?button('primary','Kembali bermain',closePanel):
+      travelButton('primary',hunt.started?'Lihat petunjuk':'Mulai safari',startHunt));
     show('Safari foto Jingga','Album penjelajah',[make('p','dlg-copy',complete?'Ketiga potret Jingga sudah terkumpul.':hunt.album.length+' dari 3 potret terkumpul.'),grid,actions]);
   }
   function greet(){
@@ -259,11 +307,19 @@
       play.state.heading=Math.atan2(cat.x-play.state.x,cat.z-play.state.z);
   }
   function visitCat(){
+    if(hunt.album.length<stops.length){startHunt();return}
     if(!active)begin();
-    if(!hunt.started)startHunt();
+    selectDestination('jingga');approachCat();
+  }
+  function approachCat(){
     const cat=adventure.cat(simTime,play.state);
-    if(Math.hypot(play.state.x-cat.x,play.state.z-cat.z)<2.45&&cat.ready!==false){if(hunt.album.length===3)greet();else aim();return}
-    routeTo(cat,'cat');notify('Menghampiri Jingga.');
+    if(Math.hypot(play.state.x-cat.x,play.state.z-cat.z)<2.45&&cat.ready!==false){
+      if(hunt.album.length===stops.length)greet();else aim();
+      return;
+    }
+    if(routeTo(positionGoal(),'cat','jingga'))notify('Menghampiri Jingga.');
+    else notify('Jalur ke tempat ini belum ditemukan. Ketuk jalan terdekat, lalu pilih kembali tujuanmu.');
+    syncUI();canvas.focus({preventScroll:true});
   }
   function aim(){
     if(!adventure.beginPhoto(play.state,simTime))return;
@@ -283,6 +339,7 @@
       photo=c.toDataURL('image/jpeg',.72);
     }catch{}
     if(!adventure.shoot(value,photo))return;
+    if(hunt.album.length===stops.length)destination=null;
     cancelPhoto();save(play.snapshot());syncUI();canvas.focus({preventScroll:true});
     if(hunt.album.length===stops.length)album();else notify('Potret tersimpan. '+stops[hunt.album.length].clue);
   }
@@ -320,7 +377,10 @@
       setWords($('#instruction'),'Dekati pajangan atau ketuk namanya.');
       setWords($('#foot-state'),'Galeri / '+places[indoor.room].name);
     }else if(photo){setWords($('#start span'),'Jepret Jingga');setWords($('#mode-label'),'Kamera safari');setWords($('#instruction'),'Jepret saat jarum berada di tengah.')}
-    else if(active&&hunt.started&&hunt.album.length<3){setWords($('#lead'),stops[hunt.album.length].clue);}
+    else if(active&&destination==='jingga'){
+      setWords($('#start span'),'Hampiri Jingga');
+      setWords($('#lead'),hunt.album.length<stops.length?stops[hunt.album.length].clue:'Ketiga potret Jingga sudah terkumpul.');
+    }
     if(!inside&&!photo&&view==='map'){
       setWords($('#mode-label'),'Peta pulau');
       setWords($('#instruction'),'Pilih kawasan untuk melihat galeri atau permainan.');
@@ -335,12 +395,18 @@
       setWords($('#start span'),'Ganti jalur');
       $('#trail-button').hidden=true;
     }
-    if(intent?.kind==='activity')setWords($('#lead'),sites[intent.id].description);
+    if(active&&!inside&&!photo&&Object.hasOwn(sites,destination)){
+      setWords($('#lead'),sites[destination].description);setWords($('#start span'),'Berjalan ke tujuan');
+    }
+    if(active&&!inside&&!photo&&ids.includes(destination)){
+      setWords($('#lead'),'Berjalan masuk ke '+places[destination].name+'.');setWords($('#start span'),'Berjalan ke tujuan');
+    }
     if(inside||photo){
       $('#joystick').hidden=indoor.focus!==null||photo||!matchMedia('(pointer:coarse)').matches;
       $('#trail-button').hidden=true;
     }
     $('#instruction').hidden=inside&&indoor.focus!==null;
+    if(!engine||failed)setWords($('#start span'),failed?'Peta belum siap':'Membuka peta 3D…');
     lastAction='';contextAction();
   }
   function currentAction(){
@@ -380,12 +446,12 @@
     const door=places[target.id]?.door;return door&&target.x===door.x&&target.z===door.z;
   }
   function contextAction(){
-    $('#toy-play').hidden=!active||isPaused()||view==='map'||!adventure.canRoll(play.state);
+    $('#toy-play').hidden=!active||!engine?.hasModel('toy')||isPaused()||view==='map'||!adventure.canRoll(play.state);
     const a=currentAction(),code=a?a.type+a.id:'away';if(lastAction===code)return;lastAction=code;
     $('#interact').hidden=!a;if(a)setWords($('#act-word'),a.label);
   }
   function rollToy(){
-    if(!active||isPaused()||view==='map'||!adventure.rollToy(play.state,simTime))return;
+    if(!active||!engine?.hasModel('toy')||isPaused()||view==='map'||!adventure.rollToy(play.state,simTime))return;
     engine.watchCat();
     intent=null;play.cancelRoute();notify('Jingga mengejar ikan kain.');contextAction();
     canvas.focus({preventScroll:true});
@@ -420,59 +486,132 @@
       return;
     }
     if(a.type==='greet'){greet();return}
-    if(a.type==='cat'){if(!hunt.started)startHunt();aim();return}
+    if(a.type==='cat'){startHunt();return}
     play.cancelRoute();play.interact();
   }
   function gameEvent(event){
-    if(event.type==='collect')tracked=event.id;
-    if(event.type==='deliver')tracked=next();
+    if(event.type==='collect'){tracked=event.id;selectDestination(null);}
+    if(event.type==='deliver'){tracked=next();selectDestination(null);}
     save(play.snapshot());syncUI();
     if(event.type==='deliver'||event.type==='inspect'){enterRoom(event.id);notify(event.message);return}
     notify(event.message);
+  }
+  function travelButton(cls,label,travel){
+    const control=button(cls,label,()=>{
+      lastTrigger=canvas;panel.close();travel();
+    });
+    control.dataset.requiresMap='';
+    return control;
   }
   function show(kicker,heading,nodes){
     if(!panel.open)lastTrigger=document.activeElement;
     pauseInput();setWords($('#dialog-kicker'),kicker);
     const title=make('h2','dlg-title',heading);title.id='dialog-title';title.tabIndex=-1;
     $('#dialog-content').replaceChildren(title,...nodes);
+    if(panel.querySelector('[data-requires-map]')){
+      const status=make('p','dlg-copy');
+      status.id='travel-status';status.setAttribute('role','status');
+      title.after(status);
+      syncTravelControls(!!engine&&!failed);
+    }
     if(!panel.open)panel.showModal();
     title.focus({preventScroll:true});panel.scrollTop=0;
   }
-  function row(label,desc,room,end,action){
-    const b=button('book-item',null,action),mark=make('span','mark'),text=make('span');
+  function row(label,desc,room,end,b){
+    const mark=make('span','mark'),text=make('span');
     b.style.setProperty('--mark','var(--'+room+')');mark.append(icon(room));text.append(make('strong','',label),make('small','',desc));b.append(mark,text,make('span','end',end));return b;
   }
-  function works(list,back){
+  function portfolioLink(cls,label,hash){
+    const link=make('a',cls,label);
+    link.href=hash;
+    link.addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();openPortfolio(hash);
+    });
+    return link;
+  }
+  function works(list){
     const out=make('div','book-list');
-    for(const p of list)out.append(row(p.title,p.type,p.room,'Detail',()=>detail(p,back)));
+    for(const p of list)out.append(row(p.title,p.type,p.room,'Detail',portfolioLink('book-item',null,'#karya/'+p.id)));
     return out;
   }
-  function detail(p,back){
-    const area=make('div','dlg-actions');area.append(external(p.label,p.url),button('soft','Kembali',back));
-    show(p.type,p.title,[make('p','dlg-copy',p.description),area]);
+  function detail(p){
+    const content=make('div','project-content');
+    const copy=make('div','project-copy');
+    content.append(copy);
+    copy.append(make('p','dlg-copy',p.description));
+    if(p.contribution)copy.append(make('h3','journal-heading','Bagian yang kukerjakan'),make('p','dlg-copy',p.contribution));
+    if(p.id==='reloc'){
+      const figure=make('figure','work-figure'),image=make('img','work-screenshot');
+      image.width=920;image.height=2000;
+      image.src=window.PULAU_RELOC_SCREEN || 'reloc-compare.webp';
+      setLabel(image,'alt','Layar iOS Reloc dengan dua wilayah yang dibandingkan.');
+      figure.append(image,make('figcaption','','Perbandingan wilayah di aplikasi Reloc.'));
+      content.append(figure);
+    }
+    const actions=make('div','dlg-actions');
+    actions.append(external(p.label,p.url));
+    if(history.state?.portfolioFrom==='#koleksi'){
+      actions.append(button('soft','Kembali ke koleksi',()=>history.back()));
+    }else if(history.state?.portfolioDepth){
+      actions.append(button('soft','Kembali bermain',closePanel));
+    }else{
+      actions.append(portfolioLink('soft','Koleksi karya','#koleksi'));
+    }
+    copy.append(actions);
+    show(p.type,p.title,[content]);
   }
-  function catalog(){
+  function renderCatalog(){
     const bar=make('div','filters');
     for(const [id,label] of [['all','Semua'],['app','Aplikasi'],['web','Web'],['data','Data']]){
-      const b=button('',label,()=>{filter=id;catalog();$('#dialog-content .filters [aria-pressed="true"]').focus()});b.setAttribute('aria-pressed',String(filter===id));bar.append(b);
+      const b=button('',label,()=>{filter=id;renderCatalog();$('#dialog-content .filters [aria-pressed="true"]').focus()});b.setAttribute('aria-pressed',String(filter===id));bar.append(b);
     }
-    show('Portofolio Andhika Satria','Koleksi karya',[bar,works(collection.filter(p=>filter==='all'||p.room===filter),catalog)]);
+    show('Portofolio Andhika Satria','Koleksi karya',[bar,works(collection.filter(p=>filter==='all'||p.room===filter))]);
   }
+  let portfolioVisible=false;
+  function renderPortfolio(){
+    const project=collection.find(item=>'#karya/'+item.id===location.hash);
+    if(project||location.hash==='#koleksi'){
+      portfolioVisible=true;
+      if(activityHost.open)activityHost.close();
+      if(project)detail(project);else renderCatalog();
+    }else if(portfolioVisible){
+      portfolioVisible=false;
+      if(panel.open)panel.close();
+    }
+  }
+  function openPortfolio(hash){
+    if(location.hash!==hash){
+      // A pasted project link has no in-game history entry to go back to.
+      const depth=portfolioVisible?history.state?.portfolioDepth:0;
+      history.pushState({portfolioDepth:Number.isInteger(depth)?depth+1:null,portfolioFrom:location.hash},'',hash);
+    }
+    renderPortfolio();
+  }
+  function closePanel(){
+    if(!portfolioVisible){panel.close();return}
+    const depth=history.state?.portfolioDepth;
+    if(depth){history.go(-depth);return}
+    history.replaceState(null,'','#peta');
+    renderPortfolio();
+  }
+  function catalog(){openPortfolio('#koleksi')}
   function passport(){
     const list=make('div','book-list');
-    for(const id of ids){const done=finished(id);list.append(row(places[id].name,done?'Stempel didapat':'Antar fragmen '+places[id].color,id,'Kunjungi',()=>{
-      lastTrigger=canvas;panel.close();stationChoice(id);
-    }))}
+    for(const id of ids){
+      const progress=finished(id)?'Stempel didapat':'Antar fragmen '+places[id].color;
+      list.append(row(places[id].name,progress,id,'Kunjungi',travelButton('book-item',null,()=>stationChoice(id))));
+    }
     const field=make('div','journal-lines');
     for(const [id,site] of Object.entries(sites)){
-      const line=button('journal-entry',null,()=>{lastTrigger=canvas;panel.close();activityChoice(id)});
+      const line=travelButton('journal-entry',null,()=>activityChoice(id));
       line.append(make('span','',site.name),make('span','',journal.has(id)?'Selesai ✓':'Kunjungi ↗'));field.append(line);
     }
     const notes=make('div','field-notes');
     for(const t of trails){
       const entry=make('section');
       entry.append(make('strong','',t.name),make('p','',discoveries.has(t.id)?t.note:t.clue));
-      if(!discoveries.has(t.id))entry.append(button('soft','Ikuti jalur',()=>{lastTrigger=canvas;panel.close();chooseTrail(t)}));
+      if(!discoveries.has(t.id))entry.append(travelButton('soft','Ikuti jalur',()=>chooseTrail(t)));
       notes.append(entry);
     }
     const a=make('div','dlg-actions');a.append(button('soft','Mulai ulang ekspedisi',confirmReset));
@@ -504,15 +643,23 @@
     show('Panduan penjelajah','Cara bermain',[ul,controls]);
   }
   function profile(){
-    const a=make('div','dlg-actions');a.append(external('Situs utama','https://dhikasat.my.id/'),external('CV','https://drive.google.com/file/d/1IJ3klv9w085SubFYjaJHruE1tAw74U24/view?usp=sharing'),external('LinkedIn','https://www.linkedin.com/in/dhikasat/'));
-    show('Tentang pembuat karya','Andhika Satria',[make('p','dlg-copy','Aku lulusan Pendidikan Teknologi Informasi Universitas Brawijaya dan sedang menyelesaikan Apple Developer Academy. Aku melanjutkan Reloc bersama tim dan terbuka untuk pekerjaan remote.'),a]);
+    const actions=make('div','dlg-actions profile-links');
+    actions.append(
+      external('Portofolio',$('#portfolio-site').href),
+      external('CV','https://drive.google.com/file/d/1IJ3klv9w085SubFYjaJHruE1tAw74U24/view?usp=sharing'),
+      external('LinkedIn','https://www.linkedin.com/in/dhikasat/')
+    );
+    show('Tentang pembuat karya','Andhika Satria Pangestu',[
+      make('p','dlg-copy','Aku mengembangkan aplikasi iOS dengan Swift dan SwiftUI. Bersama tim Reloc, aku membantu orang membandingkan tempat tinggal. Aku terbuka untuk posisi iOS Engineer, termasuk kerja remote.'),
+      actions
+    ]);
   }
   function toggleView(){if(!engine)return;if(!active){begin();return}view={walk:'follow',follow:'map',map:'walk'}[view];if(view!=='map')travelView=view;syncUI();restartLoop()}
   function turnCamera(delta){
     if(view==='walk')engine?.look(delta,0);else orbit+=delta;
     syncUI();restartLoop();
   }
-  const actions={map:openMap,trails:trailMenu,directory:()=>directory(),catalog,passport,help,profile,close:()=>panel.close(),view:toggleView,'turn-left':()=>turnCamera(-Math.PI/8),'turn-right':()=>turnCamera(Math.PI/8)};
+  const actions={map:openMap,trails:trailMenu,directory:()=>directory(),catalog,passport,help,profile,close:closePanel,view:toggleView,'turn-left':()=>turnCamera(-Math.PI/8),'turn-right':()=>turnCamera(Math.PI/8)};
   $$('[data-action]').forEach(b=>b.addEventListener('click',()=>actions[b.dataset.action]()));
   const leaders=make('canvas');
   leaders.setAttribute('aria-hidden','true');
@@ -525,7 +672,7 @@
     b.setAttribute('aria-haspopup','dialog');
     setLabel(b,'aria-label',area.name+' · pilih tujuan');$('#island-pins').append(b);regionPins[id]=b;
   }
-  $('#route-stop').addEventListener('click',()=>{intent=null;stopGuide();play.cancelRoute();save(play.snapshot());syncUI();canvas.focus({preventScroll:true})});
+  $('#route-stop').addEventListener('click',()=>{selectDestination(null);save(play.snapshot());syncUI();canvas.focus({preventScroll:true})});
   $('#mini-chart').addEventListener('click',openMap);
   $('#start').addEventListener('click',begin);
   $('#interact').addEventListener('click',interact);
@@ -540,7 +687,10 @@
     if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});
     restartLoop();
   });
-  panel.addEventListener('click',e=>{const r=panel.getBoundingClientRect();if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))panel.close()});
+  panel.addEventListener('cancel',event=>{if(portfolioVisible){event.preventDefault();closePanel()}});
+  panel.addEventListener('click',e=>{const r=panel.getBoundingClientRect();if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePanel()});
+  window.addEventListener('hashchange',renderPortfolio);
+  renderPortfolio();
   for(const id of ids){
     const b=button('station-row',null,()=>stationChoice(id));b.style.setProperty('--mark','var(--'+id+')');
     const mark=make('span','route-mark');mark.append(icon(id));const lab=make('span'),status=make('small');lab.append(make('strong','',places[id].name),status);b.append(mark,lab,make('span','status-dot'));$('#station-list').append(b);rows[id]={button:b,status};
@@ -558,15 +708,19 @@
     }
     if(!active)return;
     if(e.code==='Escape'){if(indoor.aiming){cancelPhoto();syncUI()}else if(indoor.focus!==null)closeExhibit();else if(indoor.room)leaveRoom();return}
-    if(document.activeElement===canvas&&view==='walk'&&!indoor.room&&!indoor.aiming&&['KeyQ','KeyR','PageUp','PageDown'].includes(e.code)){
+    if(document.activeElement!==canvas)return;
+    if(view==='walk'&&!indoor.room&&!indoor.aiming&&['KeyQ','KeyR','PageUp','PageDown'].includes(e.code)){
       e.preventDefault();keys.add(e.code);return;
     }
     if(moveKeys.has(e.code)){e.preventDefault();keys.add(e.code);return}
     if(e.code==='KeyF'&&!e.repeat&&!$('#toy-play').hidden){e.preventDefault();rollToy();return}
     if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact()}
   });
+  canvas.addEventListener('blur',()=>keys.clear());
   window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',pauseInput);
-  window.addEventListener('pagehide',()=>save(play.snapshot()));
+  // Reading a shared project or opening the portfolio does not start an expedition.
+  function saveSession(){if(active)save(play.snapshot())}
+  window.addEventListener('pagehide',saveSession);
   function assignPos(n,pt,enabled){n.hidden=!enabled||!pt.visible||pt.x<.045||pt.x>.955||pt.y<.07||pt.y>.93;if(!n.hidden){n.style.left=(100*pt.x)+'%';n.style.top=(100*pt.y)+'%'}}
   function updateRouteReadout(){
     const trackedRoute=intent&&!indoor.room&&!indoor.aiming&&['door','shard','activity','cat'].includes(intent.kind);
@@ -574,6 +728,14 @@
     const guiding=guide&&active&&!indoor.room&&!indoor.aiming&&!activityHost.open;
     strip.hidden=(!trackedRoute&&!guiding)||activityHost.open;
     if(strip.hidden){routeReadout='';return}
+    if(intent?.waitingForCat){
+      if(routeReadout!=='waiting'){
+        routeReadout='waiting';
+        setWords($('#route-name'),'Jingga sedang menyusul…');
+        setWords($('#route-metres'),'');
+      }
+      return;
+    }
     if(guiding){
       advanceGuide();
       const [x,z]=guidePoint();
@@ -714,10 +876,29 @@
       return;
     }
     const g=positionGoal();
-    assignPos(tag,engine.project(g.x,play.state.carried?1.25:2.15,g.z),active&&!finished(g.id));
-    const text=play.state.carried?'Antar di sini':'Fragmen '+places[g.id].color;setWords(tag,text);
+    const height=engine.footing(g.x,g.z)+(g.kind==='cat'?.65:g.kind==='door'?1.25:2.15);
+    const show=active&&(destination||!finished(g.id))&&(g.kind!=='cat'||$('#cat-pin').hidden);
+    assignPos(tag,engine.project(g.x,height,g.z),show);
+    setWords(tag,g.kind==='door'&&g.id===play.state.carried?'Antar di sini':g.name);
   }
-  function onError(){failed=true;$('#trail-button').hidden=true;$('#island-pins').hidden=true;$('#mini-chart').hidden=true;$('#compat').hidden=false;$('#loading').hidden=true;$('#start').disabled=true;$('#hunt-button').disabled=true;$('#cat-pin').hidden=true;$('#goal-tag').hidden=true;$('.hud-top').hidden=true;$('.hud-bottom').hidden=true;}
+  function syncTravelControls(ready){
+    const status=$('#travel-status');
+    if(!status)return;
+    for(const control of panel.querySelectorAll('[data-requires-map]'))control.disabled=!ready;
+    status.hidden=ready;
+    if(!ready)setWords(status,$('#loading').hidden?'Peta belum siap':'Membuka peta 3D…');
+  }
+  function enableWorldControls(ready){
+    for(const control of $$('#start,.directory-open,#trail-button,#hunt-button,.station-row,.map-tools button'))control.disabled=!ready;
+    syncTravelControls(ready);
+  }
+  function onError(message,retry=false){
+    failed=true;
+    for(const selector of ['#trail-button','#island-pins','#mini-chart','#loading','#cat-pin','#goal-tag','.hud-top','.hud-bottom'])$(selector).hidden=true;
+    enableWorldControls(false);
+    $('#compat').hidden=false;$('#retry-map').hidden=!retry;
+    setWords($('#compat-detail'),message);setWords($('#start span'),'Peta belum siap');
+  }
   function frame(ms){
     anim=0;if(!engine||failed||document.hidden||isPaused())return;
     const dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;
@@ -748,7 +929,13 @@
           const dest=intent;intent=null;
           if(dest.kind==='activity'){openActivity(dest.id);return}
           if(dest.kind==='door'){if(play.state.carried===dest.id)play.interact();else enterRoom(dest.id)}
-          else if(dest.kind==='cat'){if(hunt.album.length===3)greet();else aim();}
+          else if(dest.kind==='cat'){
+            if(!adventure.cat(simTime,play.state).ready){
+              dest.waitingForCat=true;
+              intent=dest;
+            }else if(hunt.album.length===stops.length)greet();
+            else aim();
+          }
         }
       }
       contextAction();
@@ -773,16 +960,44 @@
     anim=requestAnimationFrame(frame);
   }
   function restartLoop(){if(!anim&&!document.hidden&&!isPaused()&&!failed&&engine)anim=requestAnimationFrame(frame)}
-  document.addEventListener('visibilitychange',()=>{previous=0;pauseInput();if(document.hidden){save(play.snapshot());if(anim)cancelAnimationFrame(anim);anim=0}else restartLoop()});
-  async function mount(){
-    async function model(id,encoded){
-      if(encoded)return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
-      const result=await fetch('./'+id+'.glb');if(!result.ok)throw Error('Model gagal dimuat: '+id);
-      return result.arrayBuffer();
+  document.addEventListener('visibilitychange',()=>{previous=0;pauseInput();if(document.hidden){saveSession();if(anim)cancelAnimationFrame(anim);anim=0}else restartLoop()});
+  async function model(id,signal){
+    const encoded=id==='world'?window.PULAU_GLB:window.PULAU_EXTRAS?.[id];
+    if(encoded)return Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
+    const result=await fetch('./'+id+'.glb',{signal});
+    if(!result.ok)throw Error('Model gagal dimuat: '+id);
+    return result.arrayBuffer();
+  }
+  const pendingModels=new Map();
+  function loadExtra(id){
+    if(engine.hasModel(id))return Promise.resolve();
+    if(!pendingModels.has(id)){
+      const request=model(id).then(source=>{
+        engine.installModel(id,source);
+        if(window.PULAU_EXTRAS)delete window.PULAU_EXTRAS[id];
+      }).finally(()=>pendingModels.delete(id));
+      pendingModels.set(id,request);
     }
-    const names=['app','web','data','cat','player','gem-app','gem-web','gem-data','toy'];
-    const [asset,entries]=await Promise.all([model('world',window.PULAU_GLB),Promise.all(names.map(async id=>[id,await model(id,window.PULAU_EXTRAS?.[id])]))]);
-    engine=window.IslandEngine.mount(canvas,{asset,extras:Object.fromEntries(entries),onError,onOrbit:delta=>{if(!indoor.room&&!indoor.aiming){orbit+=delta;$('#north').style.transform='rotate('+(-(orbit+.14))+'rad)';restartLoop()}},onPick:(x,z,hit)=>{
+    return pendingModels.get(id);
+  }
+  async function mount(){
+    $('#compat').hidden=true;$('#loading').hidden=false;enableWorldControls(false);
+    setWords($('#start span'),'Membuka peta 3D…');
+    const gl=window.IslandEngine.createContext(canvas);
+    if(!gl){onError('Perangkat ini memerlukan WebGL untuk memainkan Pulau Karya.');return}
+    const names=['cat','player','gem-app','gem-web','gem-data'];
+    const controller=new AbortController();
+    let asset,entries;
+    try{
+      [asset,entries]=await Promise.all([
+        model('world',controller.signal),
+        Promise.all(names.map(async id=>[id,await model(id,controller.signal)]))
+      ]);
+    }catch{
+      controller.abort();
+      onError('Unduhan peta terhenti. Periksa koneksimu, lalu coba lagi.',true);return;
+    }
+    engine=window.IslandEngine.mount(canvas,{gl,asset,extras:Object.fromEntries(entries),onError:()=>onError('Browser kesulitan menampilkan peta. Muat ulang halaman untuk mencoba kembali.'),onOrbit:delta=>{if(!indoor.room&&!indoor.aiming){orbit+=delta;$('#north').style.transform='rotate('+(-(orbit+.14))+'rad)';restartLoop()}},onPick:(x,z,hit)=>{
       if(!active)begin();if(indoor.focus!==null||indoor.aiming)return;
       if(hit?.kind==='sample'){
         const stands=globalThis.ISLAND_MAP.samples.stands;
@@ -812,8 +1027,24 @@
       if(id){stationChoice(id);return}
       if(!routeTo({x,z},'ground'))notify('Pilih tanah yang dapat dilalui.');
     }});
-    delete window.PULAU_GLB;delete window.PULAU_EXTRAS;
+    delete window.PULAU_GLB;
+    if(window.PULAU_EXTRAS)for(const id of names)delete window.PULAU_EXTRAS[id];
+    failed=false;enableWorldControls(true);$('.hud-top').hidden=false;$('.hud-bottom').hidden=false;
     $('#loading').hidden=true;syncUI();placeLabels();restartLoop();
+    loadExtra('toy').catch(()=>{});
   }
-  syncUI();mount().catch(err=>{console.error(err);onError()});
+  function openWorld(){
+    mount().catch(err=>{
+      console.error(err);
+      onError('Browser kesulitan menampilkan peta. Muat ulang halaman untuk mencoba kembali.');
+    });
+  }
+  $('#retry-map').addEventListener('click',openWorld);
+  window.addEventListener('online',()=>{if(engine&&!failed)loadExtra('toy').catch(()=>{})});
+  syncUI();
+  // A shared project URL can be read without downloading the island.
+  if(portfolioVisible){
+    enableWorldControls(false);
+    panel.addEventListener('close',openWorld,{once:true});
+  }else openWorld();
 })();

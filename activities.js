@@ -8,8 +8,8 @@
   const sites={
     suar:{name:'Sandi mercusuar',shortName:'Sandi suar',label:'Baca sinyal',place:'Pantai Barat · Mercusuar',position:{x:-42,z:-1.6},color:'#f2b27a',description:'Perhatikan urutan kilatan tiga lampu di mercusuar, lalu kirim sinyal yang sama.'},
     pancing:{name:'Pancing pasang',shortName:'Pancing',label:'Pasang kail',place:'Pantai Barat · Dermaga',position:{x:-37,z:7.8},color:'#88cfcd',description:'Tunggu pelampung tenggelam. Gulung senar perlahan saat ikan mendekati dermaga.'},
-    seduh:{name:'Seduh Drippy',shortName:'Seduh kopi',label:'Mulai seduh',place:'Kebun Kopi · Kedai',position:{x:0,z:-34.4},color:'#dcac84',description:'Di kedai kebun, timbang setiap tuangan air untuk menyeduh satu cangkir kopi.'},
-    rute:{name:'Rute Reloc',shortName:'Rute Reloc',label:'Susun rute',place:'Tanjung Timur · Meja peta',position:{x:37,z:-1.6},color:'#99c69b',description:'Pada meja peta, cari jalan dari rumah ke kantor lewat simpang yang terbuka.'},
+    seduh:{name:'Seduh Drippy',shortName:'Seduh kopi',label:'Mulai seduh',project:'drippy',projectLabel:'Lihat aplikasi Drippy',place:'Kebun Kopi · Kedai',position:{x:0,z:-34.4},color:'#dcac84',description:'Di kedai kebun, timbang setiap tuangan air untuk menyeduh satu cangkir kopi.'},
+    rute:{name:'Rute Reloc',shortName:'Rute Reloc',label:'Susun rute',project:'reloc',projectLabel:'Lihat aplikasi Reloc',place:'Tanjung Timur · Meja peta',position:{x:37,z:-1.6},color:'#99c69b',description:'Pada meja peta, cari jalan dari rumah ke kantor lewat simpang yang terbuka.'},
     bintang:{name:'Atlas bintang',shortName:'Atlas bintang',label:'Bidik rasi',place:'Tanjung Timur · Teleskop',position:{x:45,z:5.2},color:'#c0b0df',description:'Arahkan teleskop di ujung tanjung hingga bintang terlihat seperti pola di atlas.'},
     koneksi:{name:'Uji koneksi',shortName:'Uji koneksi',label:'Uji Wi-Fi',place:'Studio Selatan · Meja kerja',position:{x:12,z:29},color:'#a5c7b1',description:'Ukur jeda Wi-Fi di meja kerja. Pilih kanal dan waktu kirim untuk demo tim Reloc.'}
   };
@@ -184,7 +184,7 @@
     ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();
   }
   const sessions=new WeakMap();
-  function open(id,{host,onComplete=()=>{},onClose=()=>{}}){
+  function open(id,{host,onComplete=()=>{},onClose=()=>{},onProject}){
     if(!Object.hasOwn(sites,id)||!host)throw Error('Pos permainan tidak ditemukan.');
     sessions.get(host)?.close();
     const site=sites[id],previous=document.activeElement;
@@ -217,7 +217,9 @@
         const title=element('h3','',won?'Stempel didapat':'Coba lagi?');title.tabIndex=-1;
         card.append(title,element('p','',words));
         const actions=element('div','ac-row');
-        mountButton(actions,won?'Kembali ke peta':'Ulangi permainan',won?close:run,'ac-strong');
+        const hasProject=won&&site.project&&onProject;
+        if(hasProject)mountButton(actions,site.projectLabel,()=>{close();onProject(site.project)},'ac-strong');
+        mountButton(actions,won?'Kembali ke peta':'Ulangi permainan',won?close:run,hasProject?'ac-secondary':'ac-strong');
         mountButton(actions,won?'Main lagi':'Kembali ke peta',won?run:close,'ac-secondary');card.append(actions);
         content.replaceChildren(card);title.focus({preventScroll:true});if(won)onComplete(id);
       }
