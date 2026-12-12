@@ -412,8 +412,8 @@
   const labels = new WeakMap();
   const normalized = text => text.trim().replace(/\s+/gu, ' ');
   const token = /\{(\d+)\}/g;
-  let language = 'id';
-  try { if (root.localStorage.getItem(preference) === 'en') language = 'en'; } catch {}
+  let language = 'en';
+  try { if (root.localStorage.getItem(preference) === 'id') language = 'id'; } catch {}
 
   // Numbered arguments let each language use its natural word order.
   function addMessages(messages) {
@@ -433,6 +433,17 @@
     templates.sort((a, b) => b.specificity - a.specificity);
   }
   addMessages(english);
+
+  // The initial HTML is English even before scripts load. Recover the Indonesian
+  // source only once, so static markup and game-generated content switch together.
+  const markupSources = new Map();
+  for (const [id, en] of Object.entries(english)) {
+    if (!id.includes('{') && !markupSources.has(normalized(en))) markupSources.set(normalized(en), id);
+  }
+  function markupSource(raw) {
+    const id = markupSources.get(normalized(raw));
+    return id ? raw.match(/^\s*/u)[0] + id + raw.match(/\s*$/u)[0] : raw;
+  }
 
   function translate(source) {
     if (Object.hasOwn(english, source)) return english[source];
@@ -497,19 +508,19 @@
       if (node.nodeType === 3) {
         const saved = originals.get(node);
         if (saved) writeText(node, saved.source);
-        else if (firstVisit && node.data.trim()) writeText(node, node.data);
+        else if (firstVisit && node.data.trim()) writeText(node, markupSource(node.data));
       } else {
         const fields = labels.get(node);
         if (fields) fields.forEach((source, name) => setAttribute(node, name, source));
         else if (firstVisit) {
           for (const attr of ['aria-label', 'title', 'alt']) {
-            if (node.hasAttribute(attr)) setAttribute(node, attr, node.getAttribute(attr));
+            if (node.hasAttribute(attr)) setAttribute(node, attr, markupSource(node.getAttribute(attr)));
           }
-          if (node.matches('meta[name="description"]')) setAttribute(node,'content',node.content);
+          if (node.matches('meta[name="description"]')) setAttribute(node,'content',markupSource(node.content));
         }
       }
     }
-    const label = language === 'id' ? 'ID / EN · Ganti bahasa ke Inggris' : 'ID / EN · Switch to Indonesian';
+    const label = language === 'id' ? 'EN / ID · Ganti bahasa ke Inggris' : 'EN / ID · Switch to Indonesian';
     for (const control of document.querySelectorAll('.locale-button')) {
       control.dataset.language = language;
       control.setAttribute('aria-label',label);
@@ -532,6 +543,7 @@
   }
   root.IslandI18n = {t, setText, setAttribute, addMessages, setLanguage, dialogSwitch, get language(){return language;}};
   updatePage(true);
+  markupSources.clear();
   document.querySelector('#panel .dlg-strip [data-action="close"]').before(dialogSwitch());
   document.addEventListener('click',e=>{
     if(e.target.closest?.('.locale-button'))setLanguage(language === 'id' ? 'en' : 'id');
