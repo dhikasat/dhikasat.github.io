@@ -7,6 +7,8 @@ Salin isi paket ini ke direktori sumber GitHub Pages. Unggah juga berkas GLB.PKW
 ## Cara bermain
 Pada kunjungan pertama, seret layar untuk melihat sekeliling dari perahu. Ketuk ikon pengeras suara untuk mendengar mesin dan ombak. Pilih ikon matahari atau bulan untuk mengganti suasana. Tekan Esc atau pilih Skip untuk langsung turun di dermaga. Ketuk Dhika untuk menyeduh kopi di teras, atau Jingga untuk memulai safari foto. Untuk menonton ulang, buka tombol bantuan dan pilih Replay the boat ride.
 
+Buka Paspor → Dinding foto dan pajang satu hingga tiga foto. Pilih Buat lembar perjalanan untuk melihat dan mengunduh satu JPG. Ganti foto pertama mengubah urutan pada JPG saja. Foto tetap di perangkatmu.
+
 Kamu datang sebagai pendatang baru. Pilih nama panggilan dan warna karakter, atau langsung jelajahi pulau. Temui Dhika di teras, coba kegiatan favoritmu, lalu masuk ke rumah di seberang jembatan timur. Buka Paspor untuk mengubah penampilan dan membaca lagi surat Dhika. Peta interaktif Reloc memakai lokasi fiktif.
 
 Pilih Choose a destination → Find a bench atau Pilih tujuan → Cari bangku. Ketuk salah satu dari enam bangku untuk berjalan dan duduk. Kamu juga bisa mengetuk bangku langsung di pulau atau menekan E di dekatnya. Jingga menyusul lewat jalan setapak. Pilih Elus Jingga saat ia sudah di atas bangku. Seret untuk melihat sekeliling, gunakan V untuk berganti kamera dan Esc untuk menutup percakapan atau berdiri.

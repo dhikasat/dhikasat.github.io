@@ -1524,6 +1524,31 @@ body.visitor-view{overflow:hidden;background:var(--dark)}
   .wall-layout{grid-template-columns:minmax(0,1fr)}
   #wall-slot-0{grid-area:auto}
 }
+.wall-heading{display:flex;align-items:center;justify-content:space-between;gap:0 1rem;flex-wrap:wrap}
+.wall-heading .wall-intro{flex:1 1 15rem}
+#wall-print{flex:0 1 auto;margin-top:.6rem}
+#wall-print,#print-download{background:var(--pine);color:var(--cream)}
+#home-gallery .print-sheet [hidden]{display:none}
+.print-sheet{margin-top:1rem;display:grid;align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.print-preview{display:block;width:100%;object-fit:contain;max-height:62dvh;border:1px solid #b4b8a7;background:#e2e1d2}
+.print-actions{display:grid;min-width:0;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+.print-actions .wall-intro{margin:0}
+.print-index{margin:.25rem 0 .65rem;padding-inline-start:1.65rem;list-style:decimal-leading-zero;font-size:.9rem;line-height:1.35}
+.print-index li+li{margin-top:.45rem}
+.print-index li::marker{color:var(--rust);font:600 .86rem ui-monospace,monospace}
+#print-download{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:41.99rem){
+  .print-preview{max-height:40dvh;width:auto;max-width:100%;justify-self:center}
+  .print-index{font-size:.88rem;margin-top:0}
+  .print-index li+li{margin-top:.2rem}
+}
+@media(min-width:42rem){
+  .print-sheet{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center}
+  .print-actions{grid-column:2}
+}
+@media(hover:hover){
+  #wall-print:hover,#print-download:hover{background:#122c28}
+}
 
 /* Keep the view clear between the visitor and Bima, even on short phones. */
 #panel:has(.duet-dialog)::backdrop{background:transparent}
@@ -1774,6 +1799,10 @@ dialog.proof-view{width:fit-content;max-width:96vw;max-height:94dvh;padding:.55r
   #panel .project-content:not([data-project=salary],[data-project=reloc-web]) .project-copy>:nth-child(2){font-size:.93rem}
   #panel .work-footer{column-gap:.8rem}
 }
+#compat{max-height:100%;overflow-y:auto;overflow-wrap:anywhere}
+#compat button{min-height:44px;margin:.15rem;max-width:100%}
+#compat #resume-on-land,#compat:has(#retry-map:not([hidden])) [data-action=catalog]{background:transparent;color:inherit;border:1px solid currentColor}
+#compat button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 /* At large text sizes give the project introduction the entire column. */
 #panel .project-content{container:project / inline-size}
 @media(max-width:679px){

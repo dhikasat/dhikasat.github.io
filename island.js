@@ -2333,6 +2333,14 @@ window.IslandPlay = (() => {
   function ledger(open=connect){
     const photos=[],seen=new Map(),temporary=new Set();
     let db,loading;
+    // Stored IDs belong to the wall. If a local shot happens to reuse one,
+    // assign the local copy a free suffix before exposing both together.
+    function reserve(photo,used){
+      const prefix=photo.id.split('-')[0]+'-';
+      let suffix=0;
+      while(used.has(photo.id))photo.id=prefix+suffix++;
+      used.add(photo.id);
+    }
     // Delay opening IndexedDB until a discovery or journal visit.
     async function load(){
       try{
@@ -2342,8 +2350,13 @@ window.IslandPlay = (() => {
         const shots=tx.objectStore('photos').getAll(undefined,limit);
         await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
         for(const row of entries.result)if(row&&row.kind!=='view'&&known(row.kind))seen.set(row.kind,observation(row.kind,row));
-        const ids=new Set(photos.map(p=>p.id));
-        for(const item of restore(shots.result))if(!ids.has(item.id)&&photos.length<limit)photos.push(item);
+        // The 24-photo limit applies to the database. On recovery a temporary
+        // download must never displace a stored print referenced by the house.
+        const stored=restore(shots.result);
+        const ids=new Set(stored.map(p=>p.id));
+        for(const local of temporary)reserve(local,ids);
+        photos.splice(0,photos.length,...stored,...temporary);
+        photos.sort((a,b)=>b.at-a.at);
         for(const shot of photos)if(shot.kind!=='view'&&!seen.get(shot.kind))seen.set(shot.kind,observation(shot.kind,shot));
         db=storage;
       }catch{} // A blocked database must not block the dive.
@@ -2366,7 +2379,11 @@ window.IslandPlay = (() => {
       await ready();
       const retry=temporary.has(photo);
       if(retry&&!db)await load();
-      if(!retry&&photos.length>=limit)return 'full';
+      if(!retry){
+        if(photos.includes(photo))return 'saved';
+        if(photos.length>=limit&&!db)return 'full';
+        reserve(photo,new Set(photos.map(p=>p.id)));
+      }
       let saved=false;
       if(db){
         let full=false;
@@ -2392,7 +2409,7 @@ window.IslandPlay = (() => {
         if(saved)temporary.delete(photo);
         return saved?'saved':'session';
       }
-      if(photos.length>=limit)return 'full';
+      if(!saved&&photos.length>=limit)return 'full';
       if(!saved)temporary.add(photo);
       photos.unshift(photo);
       return saved?'saved':'session';
@@ -2702,8 +2719,9 @@ window.IslandPlay = (() => {
           text(status,'Foto hanya tersedia selama sesi ini. Unduh sebelum menutup halaman.');
           const retry=button('reef-photo-retry','Coba lagi',async()=>{
             retry.disabled=true;
+            const blocked=!data.online;
             const result=await data.save(photo);
-            if(result==='saved')onChange?.();
+            if(result==='saved'||blocked&&data.online)onChange?.();
             if(view!==token||!dialog.open)return;
             retry.remove();finish(result);
           });
@@ -11200,6 +11218,16 @@ window.IslandPlay = (() => {
     line([[0,-7],[4.6,5],[0,3],[-4.6,5]]);ctx.closePath();
     ctx.fillStyle='#fffceb';ctx.strokeStyle='#102f2b';ctx.lineWidth=1.3;ctx.fill();ctx.stroke();ctx.restore();
   }
+  // A saved outing needs the same models at startup as entering it from land.
+  function modelsFor(mode,launch){
+    const excursion=(launch?.launch??launch)?.kind==='boat';
+    const required=excursion?['watersports','launch','stroke','reef','dive-mask']:
+      launch?['watersports','stroke']:mode==='snorkel'?['reef','stroke']:mode==='boat'?['watersports','launch']:
+      mode==='swim'?['watersports','stroke']:['watersports'];
+    if(!excursion&&launch&&mode==='snorkel')required.push('reef');
+    if(required.includes('reef'))required.push('wreck','rare');
+    return required;
+  }
   function create({trip,canvas,icon,load,save,leave,notify,enter,focus,paused,endWalk,getWorld,setHour}){
     const shell=$('#ocean'),bar=$('#sea-tools'),options=$('#sea-modes'),time=$('#time-toggle');
     const sound=$('#arrival-sound').cloneNode(true),switcher=dialogSwitch();
@@ -11523,13 +11551,7 @@ window.IslandPlay = (() => {
       if(!trip.mode){open.disabled=true;text(open.querySelector('span'),'Menyiapkan laut…')}
       else{msg.hidden=false;text(msg,'Menyiapkan laut…')}
       try{
-        const excursion=(launch?.launch??launch)?.kind==='boat';
-        const required=excursion?['watersports','launch','stroke','reef','dive-mask']:
-          launch?['watersports','stroke']:mode==='snorkel'?['reef','stroke']:mode==='boat'?['watersports','launch']:
-          mode==='swim'?['watersports','stroke']:['watersports'];
-        if(!excursion&&launch&&mode==='snorkel')required.push('reef');
-        if(required.includes('reef'))required.push('wreck','rare');
-        await Promise.all(required.map(load));
+        await Promise.all(modelsFor(mode,launch).map(load));
         if(token!==version||paused())return;
         if(!trip.mode){
           enter();
@@ -11858,7 +11880,7 @@ window.IslandPlay = (() => {
       },
       step:(wet,run)=>audio?.step(wet,run),cue:()=>audio?.cue(),purr:()=>audio?.purr(),chimes:()=>audio?.chimes(),get loading(){return loading}};
   }
-  root.SeaUI={create,names,tasks,species,sites,bellStory};
+  root.SeaUI={create,modelsFor,names,tasks,species,sites,bellStory};
 })(globalThis);
 
 ;
@@ -13854,8 +13876,102 @@ window.IslandPlay = (() => {
     }
     return {open,album,busy:()=>dialog.open};
   }
-  globalThis.IslandPostcard={create,restore,limit};
+  globalThis.IslandPostcard={create,restore,limit,postmark};
 })();
+
+;
+// A contact sheet of the player's actual prints. No second copy in either store.
+(function(root){
+  'use strict';
+  const width=1200,margin=56,gutter=18,inside=width-2*margin;
+  function layout(ratios){
+    if(!ratios.length||ratios.length>3||ratios.some(r=>!Number.isFinite(r)||r<=0))
+      throw Error('Invalid print dimensions');
+    // Justified rows preserve the whole frame, including portrait dives.
+    // Try each natural row break and keep the spread nearest a square.
+    const rows=parts=>{
+      let y=182;
+      const boxes=[];
+      for(const row of parts){
+        const gap=gutter*(row.length-1),sum=row.reduce((a,b)=>a+b,0);
+        const h=Math.min(1360,(inside-gap)/sum);
+        let x=(width-(h*sum+gap))/2;
+        for(const ratio of row){
+          const w=ratio*h;
+          boxes.push({x,y,w,h});x+=w+gutter;
+        }
+        y+=h+gutter;
+      }
+      return {width,height:Math.ceil(y+126+ratios.length*48),boxes};
+    };
+    let best=rows([ratios]);
+    for(let i=1;i<ratios.length;i++){
+      const candidate=rows([ratios.slice(0,i),ratios.slice(i)]);
+      if(candidate.height<=2048&&Math.abs(candidate.height-1450)<Math.abs(best.height-1450))best=candidate;
+    }
+    return best;
+  }
+  if(typeof module==='object'&&module.exports){module.exports={layout};return}
+
+  const {t,addMessages}=root.IslandI18n;
+  addMessages({
+    'Lembar perjalanan':'Travel print',
+    'Buat lembar perjalanan':'Make a travel print',
+    'Ganti foto pertama':'Change first photo',
+    'Menyiapkan foto…':'Preparing photos…',
+    'Satu JPG dari foto di dindingmu. Foto asli tetap di album.':'One JPG of your wall photos. The originals stay in your albums.',
+    'Ada foto yang belum bisa dibuka. Coba lagi atau ganti foto di dinding.':'A photo could not be opened. Try again or replace it on the wall.',
+    'Catatan perjalanan':'Travel journal'
+  });
+  function draw(items){
+    const {width,height,boxes}=layout(items.map(({image})=>image.naturalWidth/image.naturalHeight));
+    const paper=document.createElement('canvas');
+    paper.width=width;paper.height=height;
+    const c=paper.getContext('2d',{alpha:false});
+    if(!c)throw Error('Canvas unavailable');
+    c.fillStyle='#faf7e9';c.fillRect(0,0,width,height);
+    const ink='#142f29',rust='#973f20',mono='ui-monospace,Menlo,monospace';
+    function line(y){
+      c.fillStyle=ink;c.fillRect(margin,y,inside,2);
+    }
+    c.fillStyle=ink;c.font='86px Georgia,serif';c.fillText('Pulau Karya',margin,116);
+    c.fillStyle=rust;c.font='bold 24px '+mono;
+    c.textAlign='right';c.fillText(t('Catatan perjalanan').toUpperCase(),width-200,103);
+    root.IslandPostcard.postmark(c,width-116,89,122);
+    c.textAlign='left';line(156);
+    for(const [i,{x,y,w,h}] of boxes.entries()){
+      c.drawImage(items[i].image,x,y,w,h);
+      c.fillStyle='#faf7e9';c.fillRect(x,y,60,42);
+      c.fillStyle=ink;c.font='bold 25px '+mono;c.fillText('0'+(i+1),x+10,y+29);
+    }
+    const start=height-92-items.length*48;
+    for(const [i,entry] of items.entries()){
+      const y=start+48*i+24;
+      c.fillStyle=rust;c.font='bold 25px '+mono;c.fillText('0'+(i+1),margin,y);
+      c.fillStyle=ink;c.font='31px Georgia,serif';
+      c.fillText(t(entry.caption),margin+74,y,inside-78);
+    }
+    line(height-86);
+    c.fillStyle=ink;c.font='24px '+mono;c.fillText('dhikasat.github.io',margin,height-36);
+    c.textAlign='right';c.font='italic 30px Georgia,serif';c.fillText('Andhika Satria',width-margin,height-36);
+    return paper;
+  }
+  async function render(items){
+    const loaded=await Promise.all(items.map(async item=>{
+      const image=new Image();
+      image.src=item.src;
+      await image.decode();
+      return {image,caption:item.caption};
+    }));
+    const canvas=draw(loaded);
+    try{
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
+      if(!blob||blob.type!=='image/jpeg')throw Error('JPEG unavailable');
+      return blob;
+    }finally{canvas.width=canvas.height=0}
+  }
+  root.IslandTravelPrint={render};
+})(globalThis);
 
 ;
 // The house stores three references in the passport, never a second JPEG.
@@ -13939,6 +14055,7 @@ window.IslandPlay = (() => {
     'Ambil kartu pos, potret Jingga, atau bawa pulang foto dari laut.':'Take a postcard, photograph Jingga, or bring a photo back from a dive.',
     'Memuat foto…':'Loading photos…','Foto tidak tersedia':'Photo unavailable',
     'Album selam belum bisa dibuka.':'The dive album is unavailable.',
+    'Foto selam belum bisa disertakan. Buka kembali dinding setelah album tersedia.':'Dive photos could not be included. Reopen the wall when the album is available.',
     'Hanya sesi ini':'This session only','Pajangan berubah untuk sesi ini saja.':'Wall updated for this session only.',
     'Foto dilepas. Foto asli tetap ada di album.':'Taken down. The original is still in your album.',
     'Foto dipindahkan.':'Photo moved.','Foto dipajang.':'Photo hung.',
@@ -13989,11 +14106,19 @@ window.IslandPlay = (() => {
     }));
     dialog.addEventListener('close',()=>{
       if(dialog.open)return;
-      ++visit;body.replaceChildren();release();
+      ++visit;discardPrint();body.replaceChildren();release();
       if(trigger?.isConnected)trigger.focus({preventScroll:true});
       trigger=null;resume();
     });
+    let printJob=0,printURL=null,redraw=null;
+    function discardPrint(){
+      ++printJob;redraw=null;
+      if(printURL)URL.revokeObjectURL(printURL);
+      printURL=null;
+    }
+    root.addEventListener('island-languagechange',()=>redraw?.());
     function page(name,...children){
+      discardPrint();
       text(title,name);text(status,'');body.replaceChildren(...children);
       dialog.scrollTop=0;title.focus({preventScroll:true});
     }
@@ -14033,6 +14158,55 @@ window.IslandPlay = (() => {
     function tools(...actions){
       const area=make('div','wall-tools');area.append(...actions);return area;
     }
+    function travelPrint(){
+      const items=frames.filter(key=>lookup(key)?.image).map(key=>({src:src(key),caption:description(key)}));
+      if(!items.length)return;
+      const sheet=make('div','print-sheet'),preview=make('img','print-preview');
+      const index=make('ol','print-index'),controls=make('div','print-actions');
+      preview.alt='';preview.hidden=true;
+      index.id='print-photos';
+      const download=make('a','wall-action','Unduh JPG');
+      download.id='print-download';
+      const rotate=button('wall-action','Ganti foto pertama',()=>{
+        items.push(items.shift());redraw();
+      });
+      rotate.id='print-next';
+      const back=action('back','Kembali ke dinding',()=>{
+        overview();dialog.querySelector('#wall-print')?.focus();
+      });
+      const retry=action('print-retry','Coba lagi',()=>{title.focus();redraw()});
+      const missingDive=frames.some(key=>key?.startsWith('sea:')&&!lookup(key)?.image);
+      const intro=missingDive?'Foto selam belum bisa disertakan. Buka kembali dinding setelah album tersedia.'
+        :'Satu JPG dari foto di dindingmu. Foto asli tetap di album.';
+      controls.append(make('p','wall-intro',intro),index,download,retry);
+      if(items.length>1)controls.append(rotate);
+      controls.append(back);
+      sheet.append(preview,controls);
+      page('Lembar perjalanan',sheet);
+      redraw=async()=>{
+        const job=++printJob;
+        retry.hidden=preview.hidden=download.hidden=true;
+        preview.removeAttribute('src');download.removeAttribute('href');
+        if(printURL)URL.revokeObjectURL(printURL);
+        printURL=null;
+        text(status,'Menyiapkan foto…');
+        index.replaceChildren(...items.map(item=>make('li','',item.caption)));
+        try{
+          const jpg=await root.IslandTravelPrint.render(items);
+          if(job!==printJob||!dialog.open)return;
+          printURL=URL.createObjectURL(jpg);
+          preview.src=download.href=printURL;
+          download.download='pulau-karya-'+items.length+'-'+root.IslandI18n.language+'.jpg';
+          preview.hidden=download.hidden=false;
+          text(status,'');
+        }catch{
+          if(job!==printJob||!dialog.open)return;
+          retry.hidden=false;
+          text(status,'Ada foto yang belum bisa dibuka. Coba lagi atau ganti foto di dinding.');
+        }
+      };
+      redraw();
+    }
     function overview(){
       release();
       const layout=make('div','wall-layout');
@@ -14043,7 +14217,10 @@ window.IslandPlay = (() => {
         else{mount.textContent='+';mount.setAttribute('aria-hidden','true')}
         b.append(mount,make('strong','',slot.label));caption(b,key);layout.append(b);
       }
-      page('Dinding foto',make('p','wall-intro','Ketuk bingkai untuk memajang atau melihat foto.'),layout);
+      const intro=make('div','wall-heading');
+      intro.append(make('p','wall-intro','Ketuk bingkai untuk memajang atau melihat foto.'));
+      if(frames.some(key=>lookup(key)?.image))intro.append(action('print','Buat lembar perjalanan',travelPrint));
+      page('Dinding foto',intro,layout);
       if(!sea?.online)body.append(make('p','wall-temp','Album selam belum bisa dibuka.'));
     }
     function update(index,notice){
@@ -14256,6 +14433,8 @@ window.IslandPlay = (() => {
   const $$ = selector => [...document.querySelectorAll(selector)];
   IslandI18n.addMessages({
     'Fragmen aplikasi':'App fragment','Fragmen web':'Web fragment','Fragmen data':'Data fragment',
+    'Lanjut di darat':'Continue on land',
+    'Lokasi terakhir belum bisa dimuat. Coba lagi atau lanjutkan dari darat.':'Your last location could not load. Try again or continue on land.',
     'Cari fragmen aplikasi':'Find app fragment','Cari fragmen web':'Find web fragment','Cari fragmen data':'Find data fragment',
     'Pilih patokan':'Find your bearings','Dermaga kedatangan':'Arrival pier',
     'Di ujung jembatan timur, cari rumah kayu.':'Look for the wooden house beyond the east bridge.',
@@ -14510,7 +14689,9 @@ window.IslandPlay = (() => {
     }
   });
   gallery=IslandHomeGallery.create({saved:stored.photoWall,photos,hunt,stops,album:ocean.album,make,button,icon,
-    save:()=>!resetPending&&save(play.snapshot()),
+    // A missing print can be removed before the island opens, even while
+    // reading a shared project. Nothing else has been restored yet.
+    save:()=>active?save(play.snapshot()):persist({...passportStore.data,photos,photoWall:gallery.snapshot()}),
     temporary:()=>!!passportStore.problem,
     render(sources){
       mountedPrints=IslandHomeGallery.slots.filter((_,i)=>sources[i]).map(slot=>slot.id);
@@ -16416,7 +16597,10 @@ window.IslandPlay = (() => {
     for(const control of $$('#start,.directory-open,#open-sea,#beach-walk,#trail-button,#hunt-button,.station-row,.map-tools button'))control.disabled=!ready;
     syncTravelControls(ready);
   }
-  function onError(message,retry=false){
+  const continueOnLand=button('primary','Lanjut di darat',()=>openWorld(true));
+  continueOnLand.id='resume-on-land';continueOnLand.hidden=true;
+  $('#retry-map').after(continueOnLand);
+  function onError(message,retry=false,locationFailed=false){
     failed=true;
     if(rest.active)rest.finish();
     if(trip.mode)ocean.stop();
@@ -16425,6 +16609,7 @@ window.IslandPlay = (() => {
     for(const selector of ['#trail-button','#island-pins','#mini-chart','#loading','#cat-pin','#terrace-pin','#goal-tag','.hud-top','.hud-bottom'])$(selector).hidden=true;
     enableWorldControls(false);
     $('#compat').hidden=false;$('#retry-map').hidden=!retry;
+    continueOnLand.hidden=!locationFailed;
     setWords($('#compat-detail'),message);setWords($('#start span'),'Peta belum siap');
   }
   IslandI18n.addMessages({
@@ -16651,7 +16836,7 @@ window.IslandPlay = (() => {
     }
     return pendingModels.get(id);
   }
-  async function mount(){
+  async function mount(onLand){
     $('#compat').hidden=true;$('#loading').hidden=false;enableWorldControls(false);
     setWords($('#start span'),stored.player?'Lanjut bermain':'Mulai bermain');
     const gl=window.IslandEngine.createContext(canvas);
@@ -16660,8 +16845,13 @@ window.IslandPlay = (() => {
     // A visitor on the launch is a walk away from the house and surf rack.
     // Returning players may already be inside either area on their first frame.
     if(stored.player)names.push('home','beach');
+    // Keep controls and autosaves inactive until the location is ready.
+    // A pagehide during a slow dive download must not save an empty sea.
     const previousRoom=stored.room;
-    if(stored.player&&ids.includes(previousRoom?.id)&&!stored.sea?.mode)names.push(previousRoom.id);
+    const resumeSea=!onLand&&stored.player&&IslandSea.modes.includes(stored.sea?.mode);
+    const resumeRoom=!onLand&&stored.player&&!resumeSea&&ids.includes(previousRoom?.id);
+    const locationModels=resumeSea?SeaUI.modelsFor(stored.sea.mode,stored.sea.journey):resumeRoom?[previousRoom.id]:[];
+    for(const id of locationModels)if(!names.includes(id))names.push(id);
     const controller=new AbortController();
     const bar=$('#landing-progress'),percent=$('#landing-pct');
     const progress=IslandLoader.meter(['world',...names],bundles,value=>{
@@ -16670,15 +16860,16 @@ window.IslandPlay = (() => {
       else bar.value=value;
       percent.textContent=value===null?'':value+'%';
     });
-    let asset,entries;
+    let asset,entries,locationFailed=false;
     try{
       [asset,entries]=await Promise.all([
         model('world',controller.signal,progress),
         Promise.all(names.map(async id=>{
           try{return [id,await model(id,controller.signal,progress)]}
           catch(error){
+            if(locationModels.includes(id)){locationFailed=true;throw error}
             // An interrupted download of the boat or porch must not lock out the galleries.
-            if(ids.includes(id)||id==='launch'||id==='terrace'||id==='coast'||id==='beach'||id==='botany'||id==='pavilions'){
+            if(id==='launch'||id==='terrace'||id==='coast'||id==='beach'||id==='botany'||id==='pavilions'){
               if(bundles[id])progress(id,bundles[id].size);
               return [id,null];
             }
@@ -16688,7 +16879,8 @@ window.IslandPlay = (() => {
       ]);
     }catch{
       controller.abort();
-      onError('Unduhan peta terhenti. Periksa koneksimu, lalu coba lagi.',true);return;
+      onError(locationFailed?'Lokasi terakhir belum bisa dimuat. Coba lagi atau lanjutkan dari darat.':
+        'Unduhan peta terhenti. Periksa koneksimu, lalu coba lagi.',true,locationFailed);return;
     }
     engine=window.IslandEngine.mount(canvas,{gl,asset,onStep:ocean.step,extras:Object.fromEntries(entries),onLook:(x,y)=>rest.active?rest.look(x,y):trip.mode?(!ocean.crossing&&trip.look(x,y)):arrival.look(x,y),onError:()=>onError('Browser kesulitan menampilkan peta. Muat ulang halaman untuk mencoba kembali.'),onOrbit:delta=>{if(!indoor.room&&!indoor.aiming){orbit+=delta;$('#north').style.transform='rotate('+(-(orbit+.14))+'rad)';restartLoop()}},onPick:(x,z,hit)=>{
       if(arrival.active||launching)return;
@@ -16762,10 +16954,12 @@ window.IslandPlay = (() => {
         if(nearHome()||insideHome())faceHome();
         begin();
         if(gear&&(atRack()||nearWater()))ocean.walk(true);
-        if(IslandSea.modes.includes(stored.sea?.mode)){
+        if(onLand){
+          trip.select(null);saveSession();
+        }else if(resumeSea){
           engine.setState({view,gear});
           ocean.start(stored.sea.mode,stored.sea.journey,true);
-        }else if(ids.includes(previousRoom?.id)&&engine.hasModel(previousRoom.id)){
+        }else if(resumeRoom){
           enterRoom(previousRoom.id);
           const {x,z,heading}=previousRoom;
           if([x,z,heading].every(Number.isFinite)&&Math.abs(x)<=5.42&&z>=-1.62&&z<=3.55){
@@ -16792,15 +16986,15 @@ window.IslandPlay = (() => {
     loadExtra('map-table').catch(()=>{});
   }
   let mounting=false;
-  function openWorld(){
+  function openWorld(onLand=false){
     if(mounting||engine)return;
     mounting=true;
-    mount().catch(err=>{
+    mount(onLand).catch(err=>{
       console.error(err);
       onError('Browser kesulitan menampilkan peta. Muat ulang halaman untuk mencoba kembali.');
     }).finally(()=>{mounting=false});
   }
-  $('#retry-map').addEventListener('click',openWorld);
+  $('#retry-map').addEventListener('click',()=>openWorld());
   window.addEventListener('online',()=>{
     if(engine&&!failed)for(const id of ['home','beach','toy'])loadExtra(id).catch(()=>{});
   });
@@ -16808,6 +17002,6 @@ window.IslandPlay = (() => {
   // A shared project URL can be read without downloading the island.
   if(portfolioVisible){
     enableWorldControls(false);
-    panel.addEventListener('close',openWorld,{once:true});
+    panel.addEventListener('close',()=>openWorld(),{once:true});
   }else openWorld();
 })();
