@@ -4,9 +4,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#152e2b"><meta name="description" content="Explore Pulau Karya, a fictional island where Andhika Satria exhibits his apps, websites and data projects. Follow trails from the galleries to the beach, coffee grove and lake.">
 <title>Pulau Karya — A game by Andhika Satria</title>
-<link rel="icon" type="image/png" sizes="48x48" href="pulau-karya-icon-48.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="game.css?v=1b31843496fb"><link rel="stylesheet" href="activities.css?v=b62cdc7d0d1e">
+<script>
+if(window.DecompressionStream&&location.hash!=='#koleksi'&&!location.hash.startsWith('#karya/')){
+  const hint=document.createElement('link');
+  hint.rel='preload';hint.as='fetch';hint.crossOrigin='anonymous';
+  hint.href='./world.glb.pkw.gz?v=2d025a21a067';document.head.append(hint);
+}
+</script>
+<link rel="canonical" href="https://dhikasat.github.io/">
+<link rel="icon" type="image/png" sizes="48x48" href="pulau-karya-icon-48.png?v=ed30f41b98a3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5836957eeea4">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dhikasat.github.io/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Pulau Karya — A game by Andhika Satria">
+<meta property="og:description" content="Explore Pulau Karya, a fictional island where Andhika Satria exhibits his apps, websites and data projects. Follow trails from the galleries to the beach, coffee grove and lake.">
+<meta property="og:image" content="https://dhikasat.github.io/pulau-karya-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A wooden boat approaches the pier and beach galleries of Pulau Karya.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pulau Karya — A game by Andhika Satria">
+<meta name="twitter:description" content="Explore Pulau Karya, a fictional island where Andhika Satria exhibits his apps, websites and data projects. Follow trails from the galleries to the beach, coffee grove and lake.">
+<meta name="twitter:image" content="https://dhikasat.github.io/pulau-karya-share.jpg">
+<meta name="twitter:image:alt" content="A wooden boat approaches the pier and beach galleries of Pulau Karya.">
+
+
+<link rel="stylesheet" href="island.css?v=cd0a09c2b950">
 </head>
 <body>
 <a class="skip-map" href="#map-canvas">Skip to the map</a>
@@ -15,7 +40,7 @@
   <nav aria-label="Main navigation">
     <button id="nav-map" type="button" class="nav-current" data-action="map"><i data-icon="map"></i><span>Map</span></button>
     <button type="button" data-action="catalog"><i data-icon="grid"></i><span>Collection</span></button>
-    <button type="button" data-action="passport"><i data-icon="passport"></i><span>Passport</span><small id="header-count">0/10</small></button>
+    <button type="button" data-action="passport"><i data-icon="passport"></i><span>Passport</span><small id="header-count">0/14</small></button>
   </nav>
   <div class="world-settings" role="group" aria-label="Game settings">
     <button class="locale-button" id="language-toggle" type="button" data-language="en" aria-label="EN / ID · Switch to Indonesian"><span lang="en">EN</span><span class="locale-divider" aria-hidden="true">/</span><span lang="id">ID</span></button>
@@ -23,21 +48,81 @@
   </div>
   <button class="profile" data-action="profile" type="button" aria-label="Andhika Satria’s profile"><span class="avatar-letter">A</span><span>Andhika Satria</span></button>
 </header>
+<button id="save-status" type="button" hidden></button>
 <main id="peta" class="shell">
 <aside class="rail" aria-label="Expedition journal">
   <div class="rail-top"><div class="byline">A game by <a id="portfolio-site" href="https://dhikasat.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Andhika Satria’s portfolio">Andhika Satria <i data-icon="link"></i></a></div>
   <h1>Pulau Karya</h1>
+  <div id="travel-tools" hidden>
+    <button type="button" id="story-open" aria-haspopup="dialog" hidden><i data-icon="passport"></i><span></span><bdi></bdi></button>
+    <button type="button" id="friends-open" aria-haspopup="dialog" aria-label="Island friends"><i data-icon="friends"></i></button>
+    <button type="button" id="postcard-open" aria-haspopup="dialog" aria-label="Take a postcard"><i data-icon="camera"></i></button>
+  </div>
   <p id="lead">Find Reloc at App Pier, brew coffee in the grove, or look for Jingga behind the workshop.</p>
-  <button class="primary start" id="start" type="button" disabled><i data-icon="play"></i><span>Opening the 3D map…</span></button>
+  <button class="primary start" id="start" type="button" disabled><i data-icon="play"></i><span>Start exploring</span></button>
   <button class="intro-works" type="button" data-action="catalog">View projects</button>
-  <button class="directory-open" type="button" data-action="directory"><i data-icon="map"></i>Choose a destination</button><button id="trail-button" class="trail-button" type="button" data-action="trails" hidden><i data-icon="pin"></i>Walking trails</button></div>
+  <button class="directory-open" type="button" data-action="directory"><i data-icon="map"></i>Choose a destination</button><button id="trail-button" class="trail-button" type="button" data-action="trails" hidden><i data-icon="pin"></i>Walking trails</button>
+  <div class="sea-links">
+    <button id="beach-walk" type="button" disabled><i data-icon="surf"></i><span>Walk to beach</span></button>
+    <button id="open-sea" type="button" disabled><i data-icon="boat"></i><span>Explore the sea</span></button>
+  </div></div>
   <section class="route"><div class="route-title"><h2>Three galleries</h2><span id="route-count">0 / 3</span></div><div id="station-list"></div></section>
   <section class="hunt-menu" aria-label="Photo safari"><button id="hunt-button" type="button"><i data-icon="camera"></i><span>Jingga’s photo safari</span></button><button id="album-button" type="button" aria-label="Open Jingga’s photo album">Album <span id="album-count">0/3</span></button></section>
   <div class="rail-foot"><button type="button" data-action="help"><i data-icon="controller"></i>How to play</button><button type="button" data-action="profile" aria-label="Andhika’s profile"><i data-icon="person"></i></button></div>
 </aside>
 <section class="stage" id="stage" aria-label="3D game map of Pulau Karya">
   <canvas id="map-canvas" aria-label="Map of Pulau Karya. Move with WASD or the arrow keys. Press E to interact." tabindex="0"></canvas>
-  <div class="hud-top"><div class="map-title"><span id="mode-label">Island map</span></div><div class="map-tools">
+  <section id="rest" hidden aria-labelledby="rest-name">
+    <div class="rest-top">
+      <div class="rest-place"><h2 id="rest-name"></h2><div><time id="rest-time"></time><span id="rest-weather"></span></div></div>
+      <div class="rest-view-tools">
+        <button type="button" id="rest-sunset"><i data-icon="sunset"></i><span></span></button>
+        <button type="button" id="rest-photo" aria-haspopup="dialog"><i data-icon="camera"></i></button>
+      </div>
+      <div id="rest-tools">
+        <button id="rest-sound" type="button"><i data-icon="sound"></i></button>
+        <button id="rest-light" type="button"><i data-icon="moon"></i></button>
+      </div>
+    </div>
+    <div class="rest-bottom">
+      <div id="rest-conversation" hidden>
+        <div class="rest-exchange" hidden>
+          <p id="rest-speech" aria-live="polite"><strong></strong> <span></span></p>
+          <div class="rest-replies">
+            <button type="button" id="rest-accept"></button>
+            <button type="button" id="rest-later"></button>
+          </div>
+        </div>
+        <button type="button" id="rest-talk"><i data-icon="chat"></i><span></span></button>
+      </div>
+      <p id="rest-cue"></p><p id="rest-status" role="status"></p>
+      <div class="rest-controls">
+        <button id="rest-camera" type="button"><i data-icon="mountain"></i><span></span></button>
+        <button id="rest-pet" type="button"><i data-icon="paw"></i><span></span></button>
+        <button id="rest-leave" type="button"><i data-icon="rise"></i><span></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="arrival" hidden aria-label="Pulau Karya">
+    <div class="arrival-tools">
+      <button id="arrival-sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="sounding" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg><span>Sound off</span></button>
+      <button id="skip-arrival" type="button">Skip <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 10 6-10 6zM18 6v12"/></svg></button>
+    </div>
+    <div class="arrival-title">
+      <p>A game by Andhika Satria</p>
+      <h2>Pulau Karya</h2>
+    </div>
+    <button id="arrival-projects" data-action="catalog" type="button"></button>
+    <p id="arrival-hint"></p><p role="status"></p>
+    <div id="arrival-line" aria-hidden="true"></div>
+  </section>
+  <div class="hud-top"><div class="map-title">
+    <button id="life-open" type="button" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="ui-icon"><path id="sky-icon"/></svg>
+      <span><time id="island-time"></time><span id="mode-label">Island map</span></span>
+    </button>
+    <button id="home-open" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" class="ui-icon"><path d="m2 12 10-9 10 9M5 10v10h14V10M10 20v-6h4v6"/></svg></button>
+  </div><div class="map-tools">
     <button type="button" data-action="turn-left" aria-label="Turn the camera left" title="Turn the camera left"><i data-icon="rotate-left"></i></button>
     <button type="button" data-action="view" id="view-switch" aria-label="Change camera view" title="Change camera view"><i data-icon="camera"></i><span id="view-word">Map</span></button>
     <button type="button" data-action="turn-right" aria-label="Turn the camera right" title="Turn the camera right"><i data-icon="rotate-right"></i></button>
@@ -49,16 +134,44 @@
   <div class="pins" id="gallery-pins"></div>
   <button class="room-exit" id="room-exit" type="button" hidden>← Leave gallery</button>
   <section id="exhibit-card" class="exhibit-card" aria-label="Exhibit details" hidden><span id="exhibit-type"></span><h2 id="exhibit-title" tabindex="-1"></h2><p id="exhibit-copy"></p><div id="exhibit-actions"></div></section>
+  <section id="ridge-note" hidden><strong></strong><p role="status"></p><div><button id="ridge-next" type="button" class="primary"></button><button id="ridge-replay" type="button" class="soft" hidden></button><button id="ridge-close" type="button" class="soft"></button></div></section>
   <div class="finder" id="finder" hidden aria-hidden="true"></div>
-  <section class="photo-panel" id="photo-panel" aria-label="Jingga’s camera" hidden><strong>Photograph Jingga</strong><span>Take the shot when the needle reaches the green zone.</span><div class="meter"><i id="needle"></i></div><div><button type="button" class="primary" id="shutter">Take photo</button><button type="button" class="soft" id="camera-close">Cancel</button></div></section>
+  <section class="photo-panel" id="photo-panel" aria-label="Jingga’s camera" hidden><strong>Photograph Jingga</strong><span id="cat-message" role="status">Take the shot when the needle is between the two marks.</span><div class="meter"><i id="needle"></i></div><div><button type="button" class="primary" id="shutter">Take photo</button><button type="button" class="soft" id="pet-cat">Pet Jingga</button><button type="button" class="soft" id="camera-close">Cancel</button></div></section>
   <button class="pos-pin cat-pin" id="cat-pin" type="button" hidden aria-label="Walk to Jingga"><i></i>Jingga</button>
+  <button class="pos-pin" id="terrace-pin" type="button" hidden aria-label="Brew coffee with Dhika"><i></i>Dhika</button>
   <div class="goal-tag" id="goal-tag" hidden></div>
-  <div class="load" id="loading" role="status">Opening the 3D map…</div>
+  <div class="load" id="loading">
+    <img src="landing.webp" alt="" fetchpriority="high" width="1440" height="960">
+    <div class="landing-note">
+      <label for="landing-progress">Opening the 3D map…</label><span aria-hidden="true" id="landing-pct"></span>
+      <progress id="landing-progress" max="100"></progress>
+      <button type="button" class="primary" id="loading-projects" data-action="catalog"></button>
+    </div>
+  </div>
   <div id="compat" class="compat" hidden><h2>The 3D map could not be displayed</h2><p id="compat-detail" role="status">This device needs WebGL to play Pulau Karya.</p><button type="button" class="primary" id="retry-map" hidden>Try again</button> <button type="button" class="primary" data-action="catalog">Browse the collection</button></div>
   <div class="hud-bottom"><div class="compass" aria-label="North"><span>N</span><i id="north" data-icon="north"></i></div><p class="map-instruction" id="instruction">Choose an area to see its destinations.</p>
     <button class="hud-help" data-action="help" type="button" aria-label="Game controls"><i data-icon="help"></i></button></div>
   <div class="joystick" id="joystick" hidden role="group" aria-label="Movement joystick"><span class="joystick-knob"></span></div>
+  <section id="ocean" hidden>
+    <div id="sea-bar">
+      <button id="sea-leave" type="button"><span aria-hidden="true">←</span><span></span></button>
+      <div id="sea-tools"></div>
+    </div>
+    <button type="button" id="beach-camera"><i data-icon="camera"></i><span>Follow</span></button>
+    <div id="sea-guide"><div id="sea-bearing" aria-hidden="true"><i data-icon="north"></i></div>
+      <div><strong id="sea-goal"></strong><span id="sea-count"></span></div></div>
+    <button id="sea-chart" aria-expanded="false" hidden type="button"><canvas width="414" height="316" aria-hidden="true"></canvas></button>
+    <div id="sea-aim" hidden aria-hidden="true"></div>
+    <div id="sea-msg" role="status" aria-live="polite"></div>
+    <div id="sea-controls">
+      <p id="sea-tip"></p>
+      <button type="button" hidden id="boat-reef"></button>
+      <button type="button" id="sea-action"></button>
+    </div>
+    <div id="sea-modes" role="group"></div>
+  </section>
   <div class="field-actions">
+    <button type="button" class="interact" id="gear-alt" hidden><kbd>F</kbd><span></span></button>
     <button type="button" class="interact toy-play" id="toy-play" hidden><kbd>F</kbd><span>Roll the toy</span></button>
     <button type="button" class="interact" id="interact" hidden><kbd>E</kbd><span id="act-word">Interact</span></button>
   </div>
@@ -66,8 +179,54 @@
 </section>
 </main>
 <div class="footline"><span><i data-icon="pin"></i><span id="foot-state">Pulau Karya</span></span><span id="foot-controls">WASD / arrows · Move    E · Interact</span></div>
+<template id="mooring-sketches">
+  <svg data-site="wreck" viewBox="0 0 60 60" aria-hidden="true">
+    <g stroke="#28594a" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-10 30 30)">
+      <path d="M13 33V20H36V33M27 20V6L42 8 27 14" fill="#e2ad57"/>
+      <path d="M18 24h4v5h-4zM27 24h4v5h-4z" fill="#28594a"/>
+      <path d="M6 33 53 29 42 47H17Z" fill="#bc7650"/>
+      <path d="M10 38 49 34M21 33 25 39 23 44 28 47" fill="none"/>
+    </g>
+    <path d="M3 50Q10 45 17 50T31 50T45 50T58 50M8 54Q15 49 22 54T36 54T50 54" fill="none" stroke="#357a73" stroke-width="2"/>
+  </svg>
+  <svg data-site="turtle" viewBox="0 0 60 60" aria-hidden="true">
+    <g transform="rotate(33 30 30)" stroke="#28594a" stroke-width="1.4" fill="#80a582">
+      <path d="M26 16C27 13 23 7 29 4Q37 3 34 14L35 17M21 19C12 13 4 26 5 39Q14 36 20 27M39 19C48 13 56 26 55 39Q46 36 40 27M21 42Q12 54 18 53L27 47M39 42Q48 54 42 53L33 47"/>
+      <path fill="#bec271" d="M30 13C12 13 11 41 29 49C40 50 53 16 30 13Z"/>
+      <path fill="#547750" d="M30 16 36 22 34 28H26L24 22ZM26 28H34L37 34 30 39 23 34Z"/>
+      <path d="M18 20 24 22M36 22 42 20M17 29 26 28M34 28 43 29M20 39 23 34M37 34 40 39M30 39V48" fill="none"/>
+      <path stroke="#e9d98b" d="M8 31 12 23M52 31 48 23M28 25H32M28 32H32"/>
+      <path d="M27 9H28M32 9H33" stroke-width="2.2"/>
+    </g>
+  </svg>
+  <svg data-site="fan" viewBox="0 0 60 60" aria-hidden="true">
+    <g fill="none" stroke="#ad4638" stroke-width="2.5">
+      <path d="M30 53C29 40 13 44 10 28M31 50C26 40 21 33 23 18M31 51Q29 37 33 22M31 49Q41 42 43 28M37 43Q49 40 51 29"/>
+      <path stroke="#d36a48" stroke-width="1.9" d="M10 29 6 24V19M10 29Q14 22 10 17M16 38Q6 35 4 29M16 37Q20 28 15 24L16 13M16 20 12 11M22 38 19 28M23 22 20 14 21 8M23 21 27 14 26 5M24 31 28 23 27 20M33 23 30 15 32 8M33 22 38 14 38 6M38 13 43 9M32 33 38 26 38 19M36 36 38 31M43 28 42 17M43 28 49 21V15M49 21 54 19M45 38 46 31M51 29 55 25M51 29 52 33 56 30M22 42 12 42 8 39M37 47 46 45 50 42"/>
+      <path d="M23 54 31 51 38 53M6 24 8 24M17 33 15 30M25 24 23 27M31 27 34 30M42 35 46 33M52 29 50 27" stroke-width="1.7"/>
+    </g>
+  </svg>
+  <svg data-site="garden" viewBox="0 0 60 60" aria-hidden="true">
+    <g stroke="#365860" stroke-width="1.5" fill="#dec898" transform="rotate(-12 30 30)">
+      <path d="M4 25Q5 11 19 17Q26 8 35 14Q49 8 50 20Q59 18 56 30Q45 53 24 48Q9 46 4 25Z"/>
+      <path d="M4 23Q10 29 16 21Q26 26 32 19Q42 24 48 18Q51 22 56 21L56 29Q54 36 46 32Q40 43 31 36Q21 41 16 33Q6 36 4 23Z" fill="#227da1"/>
+      <path stroke="#88f7e2" stroke-width="2.5" fill="none" d="M7 27Q9 32 16 26Q22 35 31 27Q40 34 47 25Q51 29 54 25"/>
+      <path fill="none" d="M16 33Q17 40 25 46M31 36 32 48M46 32Q46 39 39 44"/>
+      <path stroke="#fff3d3" d="M11 36 17 41M21 39 26 44M36 41 35 45M49 35 46 39"/>
+    </g>
+  </svg>
+</template>
+<dialog id="chart-sheet" aria-labelledby="chart-title">
+  <h2 id="chart-title"></h2><p id="chart-note"></p>
+  <canvas width="1035" height="790" aria-hidden="true"></canvas>
+  <div><span id="chart-self"></span><span id="chart-next"></span><span id="chart-route"></span></div>
+  <button class="primary" type="button"></button>
+</dialog>
 <dialog id="activity-board"></dialog>
+<dialog id="visitor-edit" aria-labelledby="visitor-title"></dialog>
+<dialog id="host-talk" aria-labelledby="host-name"></dialog>
 <dialog id="panel" aria-labelledby="dialog-title"><div class="dlg-strip"><span id="dialog-kicker"></span><button type="button" data-action="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="dialog-content"></div></dialog>
 <noscript><p class="no-js">Enable JavaScript to play, or visit <a href="https://dhikasat.pages.dev/">Andhika Satria’s portfolio</a>.<br><span lang="id">Aktifkan JavaScript untuk bermain, atau buka <a href="https://dhikasat.pages.dev/">portofolio Andhika Satria</a>.</span></p></noscript>
-<script src="i18n.js?v=13cc24b1ac46"></script><script src="island-map.js?v=82e99dcad9d0"></script><script src="adventure.js?v=5faa22fc65fa"></script><script src="play.js?v=c6cdd0614364"></script><script src="engine.js?v=c4dbd3d37ca0"></script><script src="activities.js?v=287a885244dd"></script><script src="game.js?v=5fb58a288ec9"></script>
+<script type="application/json" id="model-files">{"world":{"size":10795176,"version":"2eed3567de81","compact":{"size":2380952,"version":"2d025a21a067"}},"app":{"size":658340,"version":"d3d400d3e86a"},"web":{"size":291080,"version":"f11fbaf2c055"},"data":{"size":373592,"version":"bab7aeaadafc"},"cat":{"size":108652,"version":"c6ead8ad6897","compact":{"size":87472,"version":"32e23431102e"}},"player":{"size":220832,"version":"5d81b7d6abf9","compact":{"size":142613,"version":"59d327e4d3ee"}},"gem-app":{"size":11208,"version":"9104028f04f1"},"gem-web":{"size":11220,"version":"80294af13c9e"},"gem-data":{"size":11224,"version":"6ee9e9e5718c"},"toy":{"size":18004,"version":"4a9c7fa5332a"},"launch":{"size":246660,"version":"42a18c04a869","compact":{"size":131538,"version":"d531b7e7b553"}},"terrace":{"size":533912,"version":"92c9630383af","compact":{"size":235553,"version":"efdec3c0d5ff"}},"pier":{"size":193804,"version":"4f8e651c9636","compact":{"size":130400,"version":"2a3d468a0049"}},"coast":{"size":277300,"version":"cfd904cf9dee","compact":{"size":240213,"version":"78b0657dec46"}},"watersports":{"size":252844,"version":"9f8ec6ee3edd"},"reef":{"size":1648476,"version":"77c7c59182af"},"wreck":{"size":826684,"version":"3cb878a22b76"},"rare":{"size":205732,"version":"e7186359bba4"},"stroke":{"size":154120,"version":"fcaa1b3fb913"},"dive-mask":{"size":119800,"version":"0a405f365da5"},"beach":{"size":499212,"version":"4ce1eba8e325","compact":{"size":200972,"version":"4d68d90ad8f0"}},"home":{"size":1074556,"version":"bf597260b47c","compact":{"size":384436,"version":"c7f00f06ae91"}},"residents":{"size":642796,"version":"99e9c04f2c94","compact":{"size":419821,"version":"3a33c2590ce8"}},"summit":{"size":522772,"version":"282d67338a9c","compact":{"size":135853,"version":"8cfe8f88cdd2"}},"drippy":{"size":353556,"version":"27022a5203fe"},"map-table":{"size":549740,"version":"55072a999fc2"},"bench":{"size":215928,"version":"4a626f19f1ed","compact":{"size":58862,"version":"6996ad1efd72"}},"botany":{"size":81260,"version":"2e79e34cb3ea"},"pavilions":{"size":133232,"version":"e331b7e5ffaf"}}</script>
+<script src="island.js?v=324ec1bc20b4"></script>
 </body></html>
