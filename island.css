@@ -1069,6 +1069,9 @@ body.visitor-view{overflow:hidden;background:var(--dark)}
   .outfit-actions button{padding:5px;line-height:1.24}
   .outfit-actions .primary{flex:1 0 52%}
 }
+@media(max-width:720px) and (orientation:portrait) and (max-height:620px){
+  #visitor-edit[open]{grid-template-rows:minmax(0,1fr) min(76dvh,420px)}
+}
 @media(max-height:530px) and (orientation:landscape){
   .outfit-note{margin:4px 0}
   .outfit-form fieldset{display:grid;grid-template-columns:1fr 2.05fr;align-items:center;border:0;padding:1px 0}
@@ -1084,7 +1087,8 @@ body.visitor-view{overflow:hidden;background:var(--dark)}
   #visitor-edit[open]{grid-template-columns:minmax(0,1fr) min(57vw,350px)}
   .outfit-head h2{font-size:1.45rem}
   .outfit-form{padding-block:2px max(5px,env(safe-area-inset-bottom))}
-  .outfit-form fieldset{padding:0}
+  .outfit-form fieldset{display:block;position:relative;padding:0 0 0 32%}
+  .outfit-form legend{position:absolute;float:none;left:0;top:50%;width:30%;padding:0;transform:translateY(-50%)}
   .outfit-note{margin:2px 0;font-size:.73rem;line-height:1.22}
   .outfit-actions{margin-top:2px}
 }

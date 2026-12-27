@@ -14563,10 +14563,10 @@ window.IslandPlay = (() => {
       row.append(options);
       page(slots[i].label,row);
     }
-    async function open(index){
+    async function open(index,origin){
       if(dialog.open)return;
       const token=++visit;
-      trigger=document.activeElement;pause();
+      trigger=origin?.isConnected?origin:document.activeElement;pause();
       dialog.showModal();page('Dinding foto',make('p','','Memuat foto…'));
       load(await album.sources());
       if(!dialog.open||token!==visit)return;
@@ -15205,7 +15205,7 @@ window.IslandPlay = (() => {
     almanac.refresh();
   }
   const almanac=IslandAlmanac.create({life,residents,earned,insideHome,nearHome,show,make,button,travelButton,
-    walkHome,visitResident,hasPhoto:()=>mountedPrints.length>0,arrangePhotos:()=>gallery.open(),
+    walkHome,visitResident,hasPhoto:()=>mountedPrints.length>0,arrangePhotos:e=>gallery.open(undefined,e.currentTarget),
     viewPhoto(){if(insideHome())lookAtKeepsake(...photoSpot());else walkHome('inside',photoSpot())},
     explore(item){
       if(item==='Coffee'){prepareVisit();visitDhika()}
@@ -16714,7 +16714,7 @@ window.IslandPlay = (() => {
     const postcards=button('journal-entry',null,cards.album);
     postcards.id='passport-photos';
     postcards.append(make('span','','Album kartu pos'),make('span','',photos.length+'/'+IslandPostcard.limit+' ↗'));
-    const wall=button('journal-entry',null,()=>gallery.open());
+    const wall=button('journal-entry',null,e=>gallery.open(undefined,e.currentTarget));
     wall.id='passport-wall';wall.append(make('span','','Dinding foto'),make('span','',mountedPrints.length+'/3 ↗'));
     shared.append(stories,postcards,wall);
     const notebook=button('journal-entry',null,openNotes);
