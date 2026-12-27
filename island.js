@@ -715,7 +715,8 @@
 // stable IDs, so ordering this list for a visitor never moves a physical exhibit.
 (function(root){
   'use strict';
-  function line(id,en){root.IslandI18n.addMessages({[id]:en});return id}
+  const words={};
+  function line(id,en){words[id]=en;return id}
   const app='Buka App Store';
   const solo=line('Proyek mandiri','Solo project'),team=line('Proyek tim','Team project');
   const ios=id=>'https://apps.apple.com/id/app/'+id;
@@ -770,8 +771,79 @@
       caption:line('Tableau tim · Gaji menurut ukuran perusahaan, 2020–2023. Batang 3D di pos hanya ilustrasi.',
         'Team Tableau chart · Salary by company size, 2020–2023. The 3D bars in the gallery are illustrative.')}
   ];
+  // The visitor can ask either question first, also when arriving via a shared URL.
+  const ask=line('Tanya Dhika','Ask Dhika');
+  const conversations={
+    reloc:[
+      [line('Rumah mana yang kamu sarankan ke Bima?','Which home would you suggest to Bima?'),
+       line('Aku akan tanya dulu seberapa sering dia ke studio. Di peta permainan, Muara menghemat enam menit sekali jalan. Di Kebun, lebih sedikit tanah di sekitar rumah yang masuk zona banjir.',
+         'I’d ask how often he goes to the studio. On the game map, the estuary saves him six minutes each way. At the grove, less of the land around his home falls in the flood zone.')],
+      [line('Apa yang kamu uji di tepi lingkaran?','What did you test at the edge of the circle?'),
+       line('Coba ikuti arsiran sungai sampai menyentuh garis pilihanmu. Di aplikasi iOS, aku menulis pengujian untuk memastikan arsiran berhenti di situ, meski zona banjirnya berlanjut ke seberang garis.',
+         'Follow the shading along the river until it meets your selection. In the iOS app, I wrote tests to check that the shading stops there, even when the flood zone continues past the line.')]
+    ],
+    drippy:[
+      [line('Bagaimana kamu membagi tiga tuangan?','How do you split the three pours?'),
+       line('Kalau dapat resep 150 g di teras, aku basahi kopi sampai timbangan menunjukkan 30 g. Aku lanjut sampai 90 g, lalu 150 g. Timbangannya terus menghitung dari tuangan pertama.',
+         'For the 150 g recipe on the terrace, I wet the grounds until the scale reads 30 g. Then I pour to 90 g and finally to 150 g. The scale keeps a running total.')],
+      [line('Kenapa ponselnya bergetar?','Why does the phone vibrate?'),
+       line('Saat menuang, aku ingin melihat air meresap ke kopi. Jadi aku memakai getaran di Drippy untuk menandai pergantian tahap. Kalau perlu melirik waktu, aku bisa melihatnya di layar terkunci.',
+         'When I pour, I want to watch the water soak into the coffee. I used haptic taps in Drippy to signal each change of step. If I need the time, I can glance at the Lock Screen.')]
+    ],
+    omni:[
+      [line('Kapan kamu sempat ke pantai?','When would you fit in a surf?'),
+       line('Misalnya ada demo tim Reloc sore ini di studio. Aku bisa melihat jadwalnya dari Apple Calendar bersama tugas yang tersisa. Baru aku tahu apakah masih sempat mencari ombak.',
+         'Say the Reloc team has a demo at the studio this afternoon. I can see the Apple Calendar event alongside my remaining tasks. That tells me whether I have time to catch a wave.')],
+      [line('Apa yang kamu catat setelah bekerja?','What would you log after work?'),
+       line('Di akhir hari, aku bisa saja menuntaskan semua tugas dan masih merasa lelah. Aku menambahkan jurnal suasana hati supaya bisa melihat bagaimana rasanya menjalani tujuh hari terakhir.',
+         'I can finish every task and still feel worn out. I added a mood journal so I could look back at how the last seven days actually felt.')]
+    ],
+    aether:[
+      [line('Apa hubungan mercusuar dengan pesawat?','What does the lighthouse have to do with flying?'),
+       line('Di mercusuar, kamu membaca pesan dari irama cahaya. Di Aether Drift, aku memakai irama getaran. Saat pesawat nyaris bertabrakan, tanganmu menerima isyarat yang berbeda dari saat meluncur.',
+         'At the lighthouse, you read a message in the rhythm of the flashes. In Aether Drift, I used rhythms you can feel. A near miss sends a different signal to your hand than a glide.')],
+      [line('Bagaimana caranya merasakan bedanya?','How can I tell the patterns apart?'),
+       line('Aku akan mulai di Haptic Lab. Coba getaran saat meluncur, lalu saat menembak. Kamu bisa menyesuaikan keduanya sebelum menguji pilihanmu sambil mengemudikan pesawat.',
+         'I’d start in the Haptic Lab. Try the glide, then the burst of gunfire. You can adjust both before testing how they feel while steering the ship.')]
+    ],
+    'reloc-web':[
+      [line('Kenapa mulai dari rutinitas sehari-hari?','Why start with a daily routine?'),
+       line('Bayangkan baru pindah ke pulau ini. Aku ingin tahu berapa lama jalan ke studio dan di mana bisa mampir untuk minum kopi. Di situs tim kami, kamu bisa mengikuti keseharian orang yang baru pindah.',
+         'Imagine moving to this island. I’d want to know how long it takes to walk to the studio and where to stop for coffee. Our team’s site follows a newcomer through an ordinary day.')],
+      [line('Apa peranmu saat bekerja bersama tim?','What’s your part in the team?'),
+       line('Aku ikut mengerjakan navigasi dan interaksi di antarmuka Reloc. Coba lihat dua pilihan di halaman depan situs kami. Kamu bisa menjelajahi area dulu atau langsung mengunduh aplikasi iOS yang juga kukerjakan.',
+         'I work on navigation and interactions at Reloc. Look at the two choices on our homepage. You can explore an area first or go straight to the iOS app I also work on.')]
+    ],
+    salary:[
+      [line('Dari galeri, grafik mana yang perlu kubaca?','Which chart should I read in the gallery?'),
+       line('Aku pakai batang 3D di pos sebagai ilustrasi. Untuk melihat datanya, buka gambar Tableau dan ikuti perusahaan menengah dari 2022 ke 2023. Di kedua tahun itu, angkanya melampaui perusahaan besar dalam sampel tim kami.',
+         'I used the 3D bars in the pavilion as an illustration. Open the Tableau image and follow medium-sized companies from 2022 to 2023. In our sample they came out ahead of large companies both years.')],
+      [line('Bagaimana kamu sampai ke grafik itu?','How did you get to that chart?'),
+       line('Di proyek tim Dibimbing.id, aku membersihkan data gaji 2020–2023 dengan Python di Google Colab. Setelah menganalisisnya, aku membuat dasbor Tableau agar pencari kerja bisa membandingkan gaji dari tahun ke tahun.',
+         'On our Dibimbing.id team, I cleaned the 2020–2023 salary data with Python in Google Colab. After analysing it, I built a Tableau dashboard so job seekers could compare pay across years.')]
+    ]
+  };
+  root.IslandI18n.addMessages(words);
+  function story(id,make,onRead){
+    const section=make('section','project-story');
+    section.append(make('h3','journal-heading',ask));
+    let read=false;
+    for(const [index,[question,reply]] of conversations[id].entries()){
+      const prompt=make('details'),summary=make('summary','',question),answer=make('p','',reply);
+      answer.id='answer-'+id+'-'+index;
+      summary.setAttribute('aria-controls',answer.id);
+      prompt.append(summary,answer);
+      prompt.addEventListener('toggle',()=>{
+        if(!prompt.open)return;
+        if(!read){read=true;onRead?.(id)}
+        prompt.scrollIntoView({block:'nearest'});
+      });
+      section.append(prompt);
+    }
+    return section;
+  }
   const byId=new Map(works.map(p=>[p.id,p]));
-  root.IslandMuseum={works,byId};
+  root.IslandMuseum={works,byId,story};
 })(globalThis);
 
 ;
@@ -7504,6 +7576,42 @@ window.IslandPlay = (() => {
     if(name==='Website/Indigo workshop'&&/^Pigmen · (a395bb|d4bfd0)/.test(material))rise=.105;
     if(rise)for(let i=1;i<block.length;i+=9)if(block[i]>2)block[i]+=rise;
   }
+  // The same planted feet and eye pivots as the bench animation. During a
+  // demonstration only the chosen cue moves, so an idle blink never counts.
+  function catGamePose(root,cue,amount,time,calm,rig,joint){
+    const u=Number.isFinite(amount)?Math.max(0,Math.min(1,amount)):0;
+    const paw=cue==='paw'?u:0,tilt=cue==='tilt'?u:0,blink=cue==='blink'?u:0;
+    const breath=calm?0:.001*Math.sin(time*2.4);
+    const pose=rig(root,{
+      x:0,y:0,z:0,heading:0,jump:0,gait:0,stride:0,
+      lift:-.003+breath-.01*paw,lean:-.068*paw,
+      nod:-.09+.29*blink-.08*paw,roll:-.52*tilt+.07*paw,blink,
+      balance:.12+.19*paw,sweep:.28*tilt+(calm?0:.12*Math.sin(time*1.9))
+    });
+    if(paw){
+      // Reach slightly out to the side so the toes clear the muzzle.
+      const pivot=[.052,.220,.106];
+      const raised=joint(pose['Cat/Leg.FR'],pivot,[1,0,0],-1.2*paw);
+      pose['Cat/Leg.FR']=joint(raised,pivot,[0,0,1],.32*paw);
+    }
+    return pose;
+  }
+  function catGameFrame(cat,floor,aspect,clear,rect){
+    const heading=cat.heading||0;
+    const tangent=Math.max(.265/(rect?.height||1),.289/(aspect*(rect?.width||1)));
+    let frame;
+    // Face the camera from a slight angle, with the raised paw in profile.
+    // Try the opposite side of the path when a bench or a leaf is in front.
+    for(const angle of [0,.62,-.7,1.14,-1.14,2.2,-2.2,Math.PI]){
+      const turn=heading+angle;
+      const target=[cat.x+.09*Math.sin(turn),floor+.183,cat.z+.09*Math.cos(turn)];
+      const eye=[target[0]+Math.sin(turn-.38),floor+.322,target[2]+Math.cos(turn-.38)];
+      const candidate={eye,target,tangent,turn};
+      frame??=candidate;
+      if(clear(eye,target))return candidate;
+    }
+    return frame;
+  }
   function mount(canvas,{asset,extras={},gl=createContext(canvas),onPick=()=>{},onStep=()=>{},onOrbit=()=>{},onError=()=>{},onLook=()=>{}}={}){
     if(!gl){const msg='WebGL tidak tersedia di browser ini.';onError(msg);throw Error(msg)}
     const artworks={world:[]};
@@ -8425,6 +8533,18 @@ window.IslandPlay = (() => {
         const landAngle=Math.tan((aspect<.92?73:65)*Math.PI/360)*zoomDistance.walk;
         tangent=seaAngle+(landAngle-seaAngle)*(a.wade||0);
       }else if(shot==='gallery')galleryCamera();
+      else if(state.catGame){
+        const {cat,catGame}=state;
+        if(!catGame.frame||catGame.aspect!==aspect){
+          catGame.frame=catGameFrame(cat,footing(cat.x,cat.z),aspect,(point,look)=>{
+            const ray=V.sub(point,look);
+            return !pickGeometry(V.unit(ray),Math.hypot(...ray)+.09,selections.island,look).hit;
+          },catGame.rect);
+          catGame.aspect=aspect;
+        }
+        ({eye,target,tangent}=catGame.frame);
+        cat.heading=catGame.frame.turn;
+      }
       else if(shot==='portrait')portraitCamera();
       else if(shot==='walk')walkCamera(time);
       else outsideCamera(time);
@@ -8855,6 +8975,12 @@ window.IslandPlay = (() => {
         root=multiply(trs([x,y,z],[n[2]/s,0,-n[0]/s,s/2]),trs([0,0,0],heading));
       }
       const fur=cat.damp?[1-.23*cat.damp,1-.2*cat.damp,1-.16*cat.damp]:WHITE;
+      if(state.catGame){
+        const {cue,amount}=state.catGame;
+        const posed=catGamePose(root,cue,amount,seconds,calm,catAtRest,joint);
+        for(const {name,meshName} of rigs.cat)part(meshName,posed[name],name==='Cat/Eyes'?WHITE:fur);
+        return;
+      }
       const action=globalThis.IslandCatLife?.pose(cat,seconds,calm);
       if(action&&catAtRest){
         const posed=catAtRest(root,action);
@@ -8996,6 +9122,23 @@ window.IslandPlay = (() => {
         residents:live.residents.map(p=>p.id===person.id?posed:p),
         speed:0,gear:null,transfer:null,greeting:0,carried:null,destination:null};
       try{render(time)}
+      finally{
+        state=live;lastView=view;lastRoom=room;previousTime=clock;
+        ({eye,target,tangent,forward,horizontal,up,viewProjection,aspect,cw,ch}=lens);
+      }
+    }
+    // A stable subject keeps the same sight line throughout a round.
+    let catGame=null;
+    function drawCatGame(cat,cue,amount,time,rect){
+      if(lost||disposed||!rigs.cat||!catAtRest)return false;
+      if(catGame?.subject!==cat)catGame={subject:cat,rect};
+      Object.assign(catGame,{cue,amount});
+      const live=state,view=lastView,room=lastRoom,clock=previousTime;
+      const lens={eye,target,tangent,forward,horizontal,up,viewProjection,aspect,cw,ch};
+      state={...live,catGame,cat:{...cat,speed:0},photoTarget:cat,view:'portrait',
+        moving:false,speed:0,sea:null,arrival:null,tryOn:false,room:null,rest:null,
+        carried:null,gear:null,transfer:null,destination:null,focusExhibit:null};
+      try{render(time);return true}
       finally{
         state=live;lastView=view;lastRoom=room;previousTime=clock;
         ({eye,target,tangent,forward,horizontal,up,viewProjection,aspect,cw,ch}=lens);
@@ -9442,7 +9585,7 @@ window.IslandPlay = (() => {
       gl.deleteFramebuffer(reflectFbo);gl.deleteRenderbuffer(reflectDepth);gl.deleteTexture(reflection);
     }
     try{init();draw(0)}catch(error){onError(error.message);destroy();throw error}
-    return {setState,project,clearWater,photographReef,footing,immersion,draw,drawRest,drawBrew,drawDuet,drawPeople,setAlbum,axes,zoom,look,facePoint,watchCat,installModel,hasModel,destroy};
+    return {setState,project,clearWater,photographReef,footing,immersion,draw,drawRest,drawBrew,drawDuet,drawPeople,drawCatGame,setAlbum,axes,zoom,look,facePoint,watchCat,installModel,hasModel,destroy};
   }
   window.IslandEngine={mount,createContext,setNight,get night(){return nightMode}};
 })();
@@ -12663,7 +12806,7 @@ window.IslandPlay = (() => {
     [letters.play]:'Tell me about your favorite spot on the island next time we have coffee.'
   });
   const $=selector=>document.querySelector(selector);
-  function create({v,make,button,icon,show,save,paint,resume,pause,entries,go,ready,friends,coffee,recall=()=>null}){
+  function create({v,make,button,icon,show,save,paint,resume,pause,entries,go,ready,friends,coffee,followup=()=>null,openNote,recall=()=>null}){
     const edit=$('#visitor-edit'),talk=$('#host-talk'),stage=$('#stage');
     let redraw=0;
     function nameTag(){
@@ -12834,7 +12977,13 @@ window.IslandPlay = (() => {
         const other=button('soft','Lihat kegiatan lain',()=>{talk.close();book()});other.id='dhika-choices';
         const ask=button('friend-link','Tanya Dhika',()=>{talk.close();friends.tales()});ask.id='ask-dhika';
         const day=button('friend-link','Kalau kamu, hari ini mau ke mana?',choose);day.id='dhika-day';
-        present(brew,other,day,ask);
+        const latest=followup();
+        if(latest){
+          const note=button('friend-link',IslandMoments.notes[latest][0][0],()=>{
+            talk.close();openNote(latest);
+          });
+          note.id='dhika-followup';present(brew,other,note,day,ask);
+        }else present(brew,other,day,ask);
       }
       function choose(){
         setText(text,'Tergantung suasana hati. Hari ini kamu ingin apa?');
@@ -13212,6 +13361,14 @@ window.IslandPlay = (() => {
   const unique=(values,valid)=>new Set(Array.isArray(values)?values.filter(valid):[]);
   function create(data){
     const met=unique(data?.met,id=>typeof id==='string'&&Object.hasOwn(options,id));
+    // Preferences never start an outing or grant credit. Keep only one
+    // choice for each person the visitor has actually met.
+    const answers=new Map();
+    for(const id of met){
+      if(Object.hasOwn(data?.answers??{},id)&&options[id].includes(data.answers[id])){
+        answers.set(id,data.answers[id]);
+      }
+    }
     const pictures=unique(data?.pictures,id=>met.has(id));
     const eligible=[...met].flatMap(id=>options[id]);
     const wins=unique(data?.wins,id=>eligible.includes(id));
@@ -13222,6 +13379,11 @@ window.IslandPlay = (() => {
       get partner(){return partner},get pending(){return pending},
       meet(id){if(Object.hasOwn(options,id))met.add(id)},
       knows:id=>met.has(id),
+      answer(id,plan){
+        if(!met.has(id)||!options[id].includes(plan)||answers.get(id)===plan)return false;
+        answers.set(id,plan);return true;
+      },
+      answerOf:id=>answers.get(id)??null,
       accompany(id){
         if(!met.has(id))return false;
         if(partner!==id)pending=null;
@@ -13243,7 +13405,7 @@ window.IslandPlay = (() => {
       pictured:id=>pictures.has(id),
       hear(id){if(!wins.has(id))return false;heard.add(id);return true},
       heard:id=>heard.has(id),
-      snapshot:()=>({partner,pending,met:[...met],pictures:[...pictures],wins:[...wins],heard:[...heard]})
+      snapshot:()=>({partner,pending,met:[...met],pictures:[...pictures],wins:[...wins],heard:[...heard],answers:Object.fromEntries(answers)})
     };
   }
   globalThis.IslandFriends={create,options};
@@ -13416,7 +13578,79 @@ window.IslandPlay = (() => {
       text('Aku juga suka mencari pola di data. Di proyek dasbor gaji, tim kami membandingkan pekerjaan di bidang data untuk membantu pencari kerja membaca perbedaannya.','I like finding patterns in data too. For our salary dashboard, my team compared data roles to help job seekers see how they differ.'),
       'salary']
   };
+  // The two answers lead to the existing outings. A player can change their
+  // mind without changing plans or losing the memory of their last outing.
+  const chats={
+    nara:{
+      ask:text('Apa yang kamu tunggu di dermaga?', 'What do you wait for on the pier?'),
+      prompt:({bell})=>bell?naraBell:naraPier,
+      pancing:{
+        answer:text('Pelampung yang bergerak.', 'The bob of a float.'),
+        first:text('Aku juga. Kadang cuma daun yang menyenggol senar. Mau duduk di ujung dermaga bersamaku?', 'Me too. Sometimes it’s just a leaf brushing the line. Want to sit at the end of the pier with me?'),
+        pancing:text('Waktu pelampung kita tenggelam, aku hampir ikut menarik senarnya. Padahal aku cuma kebagian pegang keranjang.', 'When our float went under I nearly grabbed the line. And all I had to do was hold the basket.'),
+        suar:text('Kamu suka menunggu pelampung bergerak. Setelah jaga suar bareng, aku penasaran apa kamu juga menghitung jeda di antara riak air.', 'You like watching the float. After our lighthouse shift, I wonder if you count the beats between ripples too.')
+      },
+      suar:{
+        answer:text('Kilatan pertama dari menara.', 'The first flash from the tower.'),
+        first:text('Kalau dari perahu, aku suka menebak kapan kilatan kedua muncul. Kamu mau coba dari menara?', 'From the boat I like to guess when the next flash will come. Want to try from the tower?'),
+        pancing:text('Kamu tadi pilih cahaya menara. Ingat kilau di air waktu kita melepas ikan itu? Cuma sebentar, seperti satu kedipan suar.', 'You picked the tower light. Remember that glint when we let the fish go? It lasted about as long as a single flash.'),
+        suar:text('Sekarang tiap melihat kilatan pertama, jariku mengetuk urutan yang kita kirim dari menara.', 'Now when I see that first flash my fingers tap out the signal we sent from the tower.')
+      }
+    },
+    sari:{
+      ask:text('Kamu istirahat di mana?', 'Where do you take a break?'),
+      prompt:({cat})=>cat?sariCat:sariCoffee,
+      seduh:{
+        answer:text('Di kedai, dekat ketel.', 'By the kettle at the coffee stall.'),
+        first:text('Di dekat ketel ada bangku kecil. Duduk di situ, ya. Begitu air menyentuh kopi, aromanya sampai ke sana duluan.', 'There’s a little stool by the kettle. Sit there. You’ll be the first to smell the coffee when the water hits it.'),
+        seduh:text('Masih ingat wangi kopi waktu kita menuang air pertama kali? Itu sebabnya aku selalu menyisakan bangku di dekat ketel untukmu.', 'Remember the smell of that first pour we made? That’s why I always save you the stool by the kettle.'),
+        koneksi:text('Setelah kita bereskan Wi-Fi di studio, aku jadi ingat tempat pilihanmu. Di dekat ketel, bunyi paling nyaring cuma air mendidih.', 'Fixing the studio Wi-Fi made me think of your spot by the kettle. The loudest thing there is the water coming to a boil.')
+      },
+      koneksi:{
+        answer:text('Di meja studio, menghadap air.', 'At the studio desk facing the water.'),
+        first:text('Kalau aku duduk di meja itu, layar laptop sering kuredupkan sedikit. Biar pantulan ombaknya kelihatan.', 'When I sit there I dim the laptop screen a little. That way I can see the waves reflected in it.'),
+        seduh:text('Kopi yang kita seduh cocok dibawa ke meja pilihanmu. Hati-hati, kalau asyik lihat ombak, tahu-tahu kopinya sudah dingin.', 'Our brew would go well with that view from your desk. Mind the waves, though. I always forget to drink my coffee.'),
+        koneksi:text('Sejak kita memilih kanal Wi-Fi di studio, aku bisa dengar suara teman di ujung sana. Dia malah minta dengar ombak di dekat mejamu.', 'Since we picked that Wi-Fi channel I can hear my friend clearly. All she wants to hear is the water by your desk.')
+      }
+    },
+    bima:{
+      ask:text('Kalau tersesat, kamu cari apa?', 'What do you look for when you’re lost?'),
+      prompt:({summit})=>summit?bimaRidge:bimaTrail,
+      rute:{
+        answer:text('Simpang yang kukenal.', 'A junction I recognize.'),
+        first:text('Aku biasa menggambar simpang dulu, baru jalan di antaranya. Coba bantu aku mencari rute dari rumah ke studio.', 'I draw the junctions first and fill in the roads later. Help me trace a route from home to the studio?'),
+        rute:text('Simpang terakhir di rute kita masih kuberi tanda pensil. Itu tempat yang akan kucari kalau kita terpisah.', 'I kept the pencil mark at the last junction on our route. That’s where I’ll look for you if we get separated.'),
+        bintang:text('Kamu pernah memilih simpang. Rasi yang kita bidik juga mirip percabangan jalan kalau atlasnya diputar sedikit.', 'You picked a junction. Turn the atlas a little and the constellation we found looks like a fork in the road.')
+      },
+      bintang:{
+        answer:text('Rasi yang kuingat.', 'A constellation I remember.'),
+        first:text('Kalau begitu, tunggu aku di teleskop. Aku suka mencari satu bintang dulu, baru menggambar garis di kepalaku.', 'Meet me at the telescope, then. I like to find one star first and draw the lines in my head.'),
+        rute:text('Kamu suka mencari rasi. Waktu kita menyusun rute ke studio, aku juga membayangkan tiap simpang sebagai bintang.', 'You like finding constellations. When we traced that route to the studio, I imagined each junction as a star.'),
+        bintang:text('Aku coba mencari rasi kita tanpa atlas. Begitu ketemu bintang pertama, aku ingat ke mana kamu mengarahkan teleskop.', 'I tried finding our constellation without the atlas. The first star reminded me which way you aimed the telescope.')
+      }
+    }
+  };
+  const naraPier=text('Biasanya aku menunggu kapal pulang. Kalau kamu duduk di sini, apa yang kamu tunggu?', 'I usually wait for the boats to come home. What would you wait for here?');
+  const naraBell=text('Kamu menemukan lonceng kapal pos itu, ya? Dulu aku menunggu dua dentangnya. Apa yang kamu tunggu di dermaga?', 'You found the mail boat bell! I used to wait for its two chimes. What would you wait for on the pier?');
+  const sariCoffee=text('Aku suka duduk sebentar sebelum kedai buka. Kalau kubawakan kopi, kamu pilih tempat yang mana?', 'I sit down for a moment before the stall opens. If I brought you coffee, where would you sit?');
+  const sariCat=text('Sudah kenal Jingga, ya? Dia suka merebut kursiku begitu aku berdiri. Kalau kubawakan kopi, kamu mau duduk di mana?', 'So you’ve met Jingga! He steals my seat the moment I get up. Where should I bring your coffee?');
+  const bimaTrail=text('Aku pernah salah belok karena dua jembatan kelihatan sama. Kalau kamu kehilangan arah, apa yang kamu cari?', 'I once took a wrong turn because two bridges looked alike. What do you look for when you lose your way?');
+  const bimaRidge=text('Aku lihat catatan pendakianmu. Kalau kabut di bukit sudah terangkat, apa yang kamu cari untuk menentukan arah?', 'I saw your notes from the mountain. What would you look for to get your bearings once the mist lifts?');
+  const connections={
+    suar:{aether:text('Getaran pesawat di Aether Drift bikin aku penasaran. Bisa nggak ya, sandi suar kita dibaca lewat sentuhan?', 'Those plane vibrations in Aether Drift got me thinking. Could we read a lighthouse signal by touch?')},
+    seduh:{drippy:text('Kamu sudah baca tentang Drippy, ya? Saat kedua tangan sibuk, getarannya memberi tahu kapan harus berhenti menuang.', 'You read about Drippy, right? When both hands are busy, a vibration tells you when to stop pouring.')},
+    koneksi:{omni:text('Kalau pakai timer OmniFlow, sisihkan sebentar untuk minum kopi sebelum dingin, ya.', 'If you use the OmniFlow timer, leave a moment to drink your coffee while it’s hot.')},
+    rute:{
+      reloc:text('Ingat arsiran di peta Reloc? Aku suka melihatnya berhenti tepat di batas wilayah yang kupilih.', 'Remember the shading in Reloc? I like how it stops right at the edge of the area I picked.'),
+      'reloc-web':text('Menelusuri situs Reloc mirip mengikuti penunjuk jalan. Aku selalu ingin tahu langkah berikutnya sebelum berbelok.', 'Finding my way around the Reloc site feels like reading signposts. I want to know what’s next before I turn.')
+    },
+    bintang:{salary:text('Di dasbor gaji, kamu bisa membandingkan beberapa tahun. Aku suka mencari pola di sana seperti saat membaca atlas bintang.', 'The salary dashboard lets you compare years. I like looking for patterns there as much as in the star atlas.')}
+  };
   Object.assign(words,{
+    'Ganti jawaban':'Change my answer','Lanjutkan obrolan kita':'Pick up our conversation',
+    'Tiru Jingga':'Copy Jingga','Main lagi dengan Jingga':'Play with Jingga again',
+    'Ajak Jingga berjalan. Saat dia sudah dekat, buka lagi menu ini untuk bermain Tiru Jingga.':'Invite Jingga for a walk. When he gets close, come back here to play Copy Jingga.',
+    'Tunggu Jingga menyusul, lalu buka lagi menu ini untuk bermain Tiru Jingga.':'Wait for Jingga to catch up, then come back here to play Copy Jingga.',
     'Teman di pulau':'Island friends','Teman jalan':'Walking companion','Jalan bersama':'Walk together',
     'Sedang berjalan bersama':'Walking together','Ajak berjalan':'Invite for a walk',
     'Berpisah di sini':'Say goodbye','Ganti rencana':'Change plans','Lanjutkan perjalanan':'Continue the walk',
@@ -13455,7 +13689,7 @@ window.IslandPlay = (() => {
   const naraStory=text('Di bawah sana ada kapal pos. Dulu aku menunggu dua bunyi loncengnya dari dermaga. Cari lonceng kuningan di balik pintu kabin. Masuk dari geladak yang terbuka, ya.',
     'There’s a mail boat down there. I used to wait on the pier for its bell to ring twice. Look past the cabin door for the brass bell. Swim in from the open deck.');
   IslandI18n.addMessages(words);
-  function create({book,residents,sites,make,button,icon,show,meet,join,leave,photo,album,travel,save,scene,coffee,company,companyWalk,cat,framedPhoto,viewPrint}){
+  function create({book,residents,sites,make,button,icon,show,meet,join,leave,photo,album,travel,save,scene,coffee,company,companyWalk,cat,framedPhoto,viewPrint,experiences=()=>({})}){
     const who=id=>residents.find(p=>p.id===id);
     function row(label,hint,click,done=false){
       const node=button('directory-entry friend-row',null,click),copy=make('span');
@@ -13485,15 +13719,23 @@ window.IslandPlay = (() => {
       return buttons;
     }
     function jingga(){
-      const following=cat.following();
+      const following=cat.following(),near=following&&cat.close();
       const line=make('p','dlg-copy',following?'Jingga ikut berjalan. Kalau kamu berhenti sebentar, dia bisa tertidur.':
         'Jingga akan menyusul lewat jalan setapak. Kamu bisa berhenti untuk bermain kapan saja.');
       const controls=make('div','friend-options');
       const toggle=button(following?'soft':'primary',following?'Pulang, Jingga':'Temani aku',()=>cat.follow(!following));
       toggle.id='cat-follow';
-      if(following&&cat.close()){
+      if(near){
         const play=button('primary',cat.asleep()?'Bangunkan Jingga':'Ajak main',cat.play);
         play.id='cat-play';controls.append(play);
+        if(cat.echo){
+          const echo=button('soft',cat.played?.()?'Main lagi dengan Jingga':'Tiru Jingga',cat.echo);
+          echo.id='cat-echo';controls.append(echo);
+        }
+      }else if(cat.echo){
+        const tip=following?'Tunggu Jingga menyusul, lalu buka lagi menu ini untuk bermain Tiru Jingga.':
+          'Ajak Jingga berjalan. Saat dia sudah dekat, buka lagi menu ini untuk bermain Tiru Jingga.';
+        controls.append(make('p','cat-play-tip',tip));
       }
       controls.append(toggle);
       const safari=row('Safari foto Jingga',null,cat.safari);
@@ -13539,6 +13781,41 @@ window.IslandPlay = (() => {
       }
       show('Pulau Karya','Teman di pulau',nodes);
     }
+    function conversation(p,tip,change=false){
+      const script=chats[p.id],plan=book.answerOf(p.id),context=experiences();
+      const dialog=make('section','friend-chat friend-conversation');
+      const controls=make('div','friend-options');
+      if(plan&&!change){
+        const answer=script[plan];
+        const last=book.shared(p.id).at(-1);
+        const reply=make('p','friend-line',answer[last||'first']);
+        reply.id='friend-recall';
+        dialog.append(make('p','friend-quote',answer.answer),reply);
+        const project=Object.entries(connections[plan]||{}).find(([id])=>context.read?.(id));
+        if(project){
+          const clue=make('p','friend-project',project[1]);
+          clue.id='friend-project';dialog.append(clue);
+        }
+        // Keep the normal invitation and its companion-switch warning.
+        const invite=button('primary',sites[plan].name,()=>talk(p,tip,plan));
+        invite.id='friend-outing';
+        const edit=button('friend-link','Ganti jawaban',()=>conversation(p,tip,true));
+        edit.id='friend-change';controls.append(invite,edit);
+      }else{
+        const question=make('p','friend-line',script.prompt(context));
+        question.id='friend-question';dialog.append(question);
+        for(const key of IslandFriends.options[p.id]){
+          const option=button('friend-answer',script[key].answer,()=>{
+            if(book.answer(p.id,key))save();
+            conversation(p,tip);
+          });
+          option.dataset.answer=key;dialog.append(option);
+        }
+      }
+      const back=button('friend-link','Kembali ke obrolan',()=>talk(p,tip));
+      back.id='friend-back';controls.append(back);dialog.append(controls);
+      show(p.role+' · Tokoh fiksi',p.name,[dialog]);scene(p);
+    }
     function talk(p,tip,choice=null){
       const latest=book.shared(p.id).at(-1),active=book.partner===p.id;
       const dialog=make('section','friend-chat');
@@ -13555,6 +13832,8 @@ window.IslandPlay = (() => {
         controls.append(start,button('soft','Kembali mengobrol',()=>talk(p,tip)));
         dialog.append(make('p','friend-location',sites[choice].place),controls);
       }else{
+        const ask=button('friend-link',book.answerOf(p.id)?'Lanjutkan obrolan kita':chats[p.id].ask,()=>conversation(p,tip));
+        ask.id='friend-talk';dialog.append(ask);
         if(p.id==='bima')coffee?.bima(dialog);
         if(p.id==='nara'){
           const hint=make('details','ship-log');hint.id='nara-wreck';
@@ -14310,6 +14589,217 @@ window.IslandPlay = (() => {
 })(globalThis);
 
 ;
+// The journal stores topic IDs, never translated text or another copy of a photo.
+(function(root){
+  'use strict';
+  const notes={
+    drippy:[
+      ['Saat kedua tangan sibuk','Both hands busy'],
+      ['Coba pegang ketel dan lihat aliran airnya. Kapan sempat melirik ponsel? Itu gunanya getaran di Drippy. Aku bisa tetap memperhatikan kopi.','Hold the kettle and watch the stream. When would you look at your phone? That’s where Drippy’s haptics come in. I can keep my eyes on the coffee.']],
+    reloc:[
+      ['Seberang jalan','Across the street'],
+      ['Bayangkan rumahmu tepat di tepi area pilihan. Kalau arsirannya menyeberang jalan sedikit saja, rumah di sebelah bisa ikut tertandai. Itu batas yang kuperiksa di Reloc.','Imagine living at the edge of the area you picked. If the shading slips across the street, it could mark the house next door. That’s the boundary I tested in Reloc.']],
+    'reloc-web':[
+      ['Mencari jalan masuk','Finding a way in'],
+      ['Kalau kamu datang dari tautan teman, mungkin kamu ingin tahu siapa yang mengerjakan Reloc. Di situs tim kami, kamu bisa mengikuti tautan ke halaman tim. Di sana ada namaku juga.','If a friend sent you the Reloc link, you might wonder who made it. Follow the link to our team page. You’ll find my name there too.']],
+    omni:[
+      ['Sebelum membuka laptop','Before opening the laptop'],
+      ['Kalau mau naik gunung sore nanti, aku ingin tahu berapa lama aku bisa bekerja pagi ini. Di OmniFlow, tugas dan jadwal dari kalender bisa kulihat bersamaan.','If I’m going hiking this afternoon, I want to know how much time I have to work this morning. OmniFlow puts my tasks and calendar events in the same view.']],
+    aether:[
+      ['Nyaris kena','A close call'],
+      ['Di Aether Drift, coba bedakan getaran saat pesawat melaju dan saat nyaris tertabrak. Aku suka bagian ini dari membuat game. Satu gerakan kecil bisa terasa sampai ke tangan.','In Aether Drift, feel how flying and a near miss produce different vibrations. That’s something I love about making games. A small movement on screen can reach your hand.']],
+    salary:[
+      ['Dua batang yang bertukar tempat','Two bars trade places'],
+      ['Di dasbor gaji, ikuti perusahaan menengah dan besar dari 2021 ke 2022. Lihat kapan urutannya berubah? Itu ceritanya di sampel kami. Coba bandingkan lagi dengan 2023.','On the salary dashboard, follow medium and large companies from 2021 to 2022. See when they switch places? That’s what happened in our sample. Take another look at 2023.']],
+    jingga:[
+      ['Kedipan Jingga','Jingga’s slow blink'],
+      ['Tadi aku lihat kamu meniru Jingga. Dia paling lama diam kalau aku ikut diam. Kadang aku sengaja menutup laptop sebentar dan duduk di dekatnya.','I saw you copying Jingga earlier. He stays still longest when I do too. Sometimes I close the laptop for a while and sit beside him.']]
+  };
+  const cues=Object.freeze(['paw','tilt','blink']);
+  function sequence(random=Math.random){
+    const pattern=[...cues];
+    for(let i=pattern.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [pattern[i],pattern[j]]=[pattern[j],pattern[i]];
+    }
+    return pattern;
+  }
+  function checkpoint(value){
+    if(![2,3].includes(value?.level)||!Array.isArray(value.pattern)||value.pattern.length!==3||
+       !cues.every(cue=>value.pattern.includes(cue)))return null;
+    return {level:value.level,pattern:[...value.pattern]};
+  }
+  function create(data){
+    const recent=[];
+    if(Array.isArray(data?.recent)){
+      for(const id of data.recent){
+        if(typeof id==='string'&&Object.hasOwn(notes,id)&&!recent.includes(id))recent.push(id);
+      }
+    }
+    let pending=checkpoint(data?.pending);
+    function remember(id){
+      if(recent[0]===id)return false;
+      const index=recent.indexOf(id);
+      if(index>=0)recent.splice(index,1);
+      recent.unshift(id);
+      return true;
+    }
+    function play(random){
+      const level=pending?.level||1;
+      const pattern=Object.freeze(pending?[...pending.pattern]:sequence(random));
+      let index=0;
+      function pick(cue){
+        if(index>=level)return 'locked';
+        if(cue!==pattern[index])return 'retry';
+        if(++index<level)return 'match';
+        if(level<pattern.length){
+          pending={level:level+1,pattern};
+          return 'next';
+        }
+        pending=null;
+        remember('jingga');
+        return 'finish';
+      }
+      return {level,pattern,moves:()=>pattern.slice(0,level),get index(){return index},pick};
+    }
+    return {play,played:()=>recent.includes('jingga'),has:id=>recent.includes(id),
+      recent:()=>[...recent],snapshot:()=>({recent:[...recent],pending:checkpoint(pending)}),
+      read:id=>typeof id==='string'&&id!=='jingga'&&Object.hasOwn(notes,id)&&remember(id)};
+  }
+  const api={create,sequence,cues,notes};
+  if(typeof module==='object'&&module.exports){module.exports=api;return}
+  for(const pairs of Object.values(notes))root.IslandI18n.addMessages(Object.fromEntries(pairs));
+  root.IslandMoments=api;
+})(globalThis);
+
+;
+// Copy Jingga in the world. Each round is untimed once the demonstration ends.
+(function(root){
+  'use strict';
+  const {addMessages}=root.IslandI18n;
+  addMessages({
+    'Tiru Jingga':'Copy Jingga','Angkat kaki':'Raise a paw','Miringkan kepala':'Tilt your head',
+    'Kedip pelan':'Slow blink','Perhatikan Jingga.':'Watch Jingga.',
+    'Sekarang tirukan urutannya.':'Now copy the sequence.',
+    'Coba lagi. Langkah yang benar tetap tersimpan.':'Try again. Your correct steps still count.',
+    'Lanjut ronde':'Next round','Main lagi':'Play again','Lihat ulang':'Watch again',
+    'Langkah berikutnya':'Next gesture','Petunjuk urutan':'Show sequence',
+    'Kembali ke Jingga':'Back to Jingga','Ronde selesai!':'Round complete!',
+    'Kalian sudah selesai.':'You finished together.',
+    'Gerakan ditampilkan satu per satu. Pilih Langkah berikutnya saat siap.':'Gestures appear one at a time. Choose Next gesture when ready.',
+    'Gerakan 3D belum tersedia. Gunakan petunjuk urutan untuk tetap bermain.':'The 3D view is unavailable. Use Show sequence to keep playing.',
+    'Pilih gerakan yang sama, mulai dari awal urutan.':'Choose the same gestures, starting with the first.',
+    'Gerakan cocok.':'That matches.','Ronde':'Round','Urutan':'Sequence'
+  });
+  const names={paw:'Angkat kaki',tilt:'Miringkan kepala',blink:'Kedip pelan'};
+  const strength=u=>{const v=Math.min(1,Math.max(0,u));return v*v*(3-2*v)};
+  function create({stage,panel,make,button,show,reduced,moments,save,paint,purr,back,note}){
+    let active=null;
+    function stop(){
+      if(!active)return;
+      const a=active;active=null;
+      cancelAnimationFrame(a.frame);a.observer.disconnect();reduced.removeEventListener('change',a.onMotion);
+      document.body.classList.remove('visitor-view','echo-view');
+      for(const p of ['--scene-width','--scene-height'])stage.style.removeProperty(p);
+    }
+    function start(cat){
+      const round=moments.play();
+      const box=make('section','echo-game'),status=make('p','echo-status'),actions=make('div','echo-actions');
+      status.id='echo-status';status.setAttribute('role','status');
+      const sequence=make('ol','echo-sequence');sequence.id='echo-sequence';sequence.hidden=true;
+      for(const cue of round.moves())sequence.append(make('li','',names[cue]));
+      const choices=make('div','echo-choices');
+      const demo=button('soft','Lihat ulang',()=>watch());
+      demo.id='echo-playback';
+      const hint=button('soft','Petunjuk urutan',()=>{sequence.hidden=!sequence.hidden;hint.setAttribute('aria-expanded',String(!sequence.hidden))});
+      hint.id='echo-hint';hint.setAttribute('aria-expanded','false');hint.setAttribute('aria-controls',sequence.id);
+      const step=button('primary','Langkah berikutnya',()=>advance());
+      step.id='echo-step';
+      const next=button('primary','Lanjut ronde',()=>{stop();start(cat)});
+      next.id='echo-next';
+      const again=button('primary','Main lagi',()=>{stop();start(cat)});
+      again.id='echo-again';
+      const exit=button('soft','Kembali ke Jingga',()=>{stop();back()});
+      for(const cue of ['paw','tilt','blink']){
+        const b=button('soft',names[cue],()=>pick(cue));b.dataset.gesture=cue;choices.append(b);
+      }
+      box.append(status,choices,step,sequence,actions);
+      actions.append(demo,hint,next,again,exit);
+      show('Jingga','Tiru Jingga',[box]);
+      const a=active={frame:0,observer:null,phase:'watch',index:0,cat,start:0,elapsed:0};
+      document.body.classList.add('visitor-view','echo-view');
+      function resize(){
+        if(active!==a)return;
+        const r=panel.getBoundingClientRect(),wide=r.left>1;
+        stage.style.setProperty('--scene-width',(wide?r.left:innerWidth)+'px');
+        stage.style.setProperty('--scene-height',(wide?innerHeight:Math.max(1,r.top))+'px');
+        if(reduced.matches)draw(a.cue||'',1,0);
+      }
+      function draw(cue,amount,time){
+        if(active!==a)return;
+        box.dataset.cue=cue;
+        let ok=false;
+        try{ok=paint(cat,cue,amount,time)}catch(e){console.warn('Jingga view unavailable',e)}
+        if(!ok)sequence.hidden=false;
+      }
+      function layout(phase){
+        a.phase=phase;box.dataset.phase=phase;box.dataset.round=round.level;
+        choices.hidden=phase!=='guess';step.hidden=phase!=='watch'||!reduced.matches;
+        demo.hidden=phase==='watch'||phase==='done';hint.hidden=phase==='done';
+        next.hidden=phase!=='next';again.hidden=phase!=='done';
+        status.textContent='';
+        root.IslandI18n.setText(status,phase==='watch'?'Perhatikan Jingga.':phase==='guess'?'Sekarang tirukan urutannya.':phase==='done'?'Kalian sudah selesai.':'Ronde selesai!');
+      }
+      function guess(){
+        cancelAnimationFrame(a.frame);a.cue='';draw('',0,0);layout('guess');
+        if(panel.open)choices.querySelector('button')?.focus({preventScroll:true});
+      }
+      function advance(){
+        if(a.phase!=='watch')return;
+        a.index++;
+        if(a.index>=round.level){guess();return}
+        a.cue=round.moves()[a.index];draw(a.cue,1,0);
+        root.IslandI18n.setText(status,names[a.cue]);
+      }
+      function watch(){
+        cancelAnimationFrame(a.frame);a.index=0;layout('watch');
+        if(reduced.matches){
+          a.cue=round.moves()[0];draw(a.cue,1,0);
+          root.IslandI18n.setText(status,names[a.cue]);return;
+        }
+        a.start=performance.now();
+        function animateEcho(now){
+          if(active!==a)return;
+          const elapsed=(now-a.start)/1000,slot=1.65,i=Math.floor(elapsed/slot);
+          if(i>=round.level){guess();return}
+          const t=elapsed-i*slot;
+          a.cue=round.moves()[i];
+          const amount=strength(t/.42)*(1-strength((t-1.13)/.4));
+          draw(a.cue,amount,elapsed);a.frame=requestAnimationFrame(animateEcho);
+        }
+        a.frame=requestAnimationFrame(animateEcho);
+      }
+      function pick(cue){
+        if(a.phase!=='guess')return;
+        const result=round.pick(cue);
+        if(result==='retry'){root.IslandI18n.setText(status,'Coba lagi. Langkah yang benar tetap tersimpan.');return}
+        if(result==='match'){root.IslandI18n.setText(status,'Gerakan cocok.');return}
+        if(result==='next'||result==='finish'){
+          save();purr();layout(result==='next'?'next':'done');
+          (result==='next'?next:again).focus({preventScroll:true});
+        }
+      }
+      a.onMotion=()=>{if(active===a&&a.phase==='watch')watch()};
+      reduced.addEventListener('change',a.onMotion);
+      a.observer=new ResizeObserver(resize);a.observer.observe(panel);a.observer.observe(document.documentElement);
+      resize();watch();
+    }
+    return {start,stop};
+  }
+  root.IslandEcho={create};
+})(globalThis);
+
+;
 // One settings sheet for walking, the beach and diving. The same native
 // controls work with keyboard, touch and screen readers.
 (function(root){
@@ -14432,6 +14922,10 @@ window.IslandPlay = (() => {
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
   IslandI18n.addMessages({
+    'Obrolan di teras':'Terrace conversations',
+    'Kembali ke Paspor':'Back to passport',
+    'Pilih obrolan untuk dibaca lagi.':'Choose a conversation to read again.',
+    'Buka pertanyaan di bawah karya atau main Tiru Jingga. Dhika akan punya cerita untukmu saat kamu mampir ke teras.':'Open a question beneath a project or play Copy Jingga. Dhika will have a story for you next time you stop by the terrace.',
     'Fragmen aplikasi':'App fragment','Fragmen web':'Web fragment','Fragmen data':'Data fragment',
     'Lanjut di darat':'Continue on land',
     'Lokasi terakhir belum bisa dimuat. Coba lagi atau lanjutkan dari darat.':'Your last location could not load. Try again or continue on land.',
@@ -14523,6 +15017,7 @@ window.IslandPlay = (() => {
     'Muat ulang':'Reload',
     'Lanjut tanpa menyimpan':'Keep playing without saving'
   });
+  const moments=IslandMoments.create(stored.moments);
   const visitor=IslandVisitor.restore(stored);
   const run=IslandCoffeeRun.create(stored.coffeeRun);
   const friendships=IslandFriends.create(stored.friends);
@@ -14616,7 +15111,7 @@ window.IslandPlay = (() => {
   }
   function persist(state){
     if(resetPending)return false;
-    const ok=passportStore.write(state);
+    const ok=passportStore.write({...state,moments:moments.snapshot()});
     storageNotice();
     return ok;
   }
@@ -14869,7 +15364,7 @@ window.IslandPlay = (() => {
     resize();
   }
   function exitSheet(){
-    duet.stop();endChat();lastTrigger=canvas;
+    echo.stop();duet.stop();endChat();lastTrigger=canvas;
     if(panel.open)panel.close();
   }
   cards=IslandPostcard.create({canvas,make,button,icon,photos,
@@ -14935,12 +15430,18 @@ window.IslandPlay = (() => {
     }else notify('Jingga masih menyusul.');
     syncUI();restartLoop();
   }
+  const echo=IslandEcho.create({stage:$('#stage'),panel,make,button,show,reduced,moments,save:saveSession,
+    paint:(cat,cue,amount,time)=>engine.drawCatGame(cat,cue,amount,simTime+time,{x:0,y:0,width:1,height:1}),
+    purr:()=>ocean.purr(),back:()=>friends.jingga(),note:()=>openNote('jingga')});
   const friends=IslandFriendsUI.create({book:friendships,residents,sites,coffee,make,button,icon,show,company,companyWalk,
     cat:{
       following:()=>hunt.following,
       close:()=>adventure.canPlayCat(play.state),
       asleep:()=>adventure.cat(simTime,play.state).sleep>.8,
-      play:playWithCat,
+      play:playWithCat,played:moments.played,
+      echo(){
+        if(hunt.following&&adventure.canPlayCat(play.state))echo.start(adventure.cat(simTime,play.state));
+      },
       follow(value){
         exitSheet();
         if(value){
@@ -14953,6 +15454,7 @@ window.IslandPlay = (() => {
       },
       safari(){exitSheet();startHunt()}
     },
+    experiences:()=>({bell:trip.status().bellLogged,cat:hunt.album.some(Boolean)||moments.played(),summit:summitNotes.size>0,read:moments.has}),
     framedPhoto:gallery.framed,
     viewPrint(){exitSheet();lookAtKeepsake(...photoSpot());syncUI();restartLoop()},
     meet(id){exitSheet();visitResident(id)},
@@ -14963,7 +15465,8 @@ window.IslandPlay = (() => {
       if(link==='boat'){exitSheet();ocean.start('boat');return}
       openPortfolio('#karya/'+link);
     }});
-  const story=IslandVisitorUI.create({v:visitor,friends,coffee,make,button,icon,show,save:saveVisitor,entries:memories,go:storyAction,
+  const story=IslandVisitorUI.create({v:visitor,friends,coffee,
+    followup:()=>moments.recent()[0],openNote,make,button,icon,show,save:saveVisitor,entries:memories,go:storyAction,
     recall:(plan=visitor.plan)=>IslandVisitor.recall({plan},{hunt,summit:[...summitNotes],reef:[...trip.status().reefNotes]}),
     ready:()=>!!engine&&!failed&&!arrival.active&&!launching,
     pause(){pauseInput();if(anim)cancelAnimationFrame(anim);anim=0;previous=painted=0},
@@ -15993,6 +16496,7 @@ window.IslandPlay = (() => {
     return control;
   }
   function show(kicker,heading,nodes){
+    echo.stop();
     if(!nodes.some(n=>n.classList?.contains('reloc-physical')))duet.stop();
     endChat();
     if(!panel.open)lastTrigger=document.activeElement;
@@ -16083,7 +16587,10 @@ window.IslandPlay = (() => {
     }else{
       actions.append(portfolioLink('soft','Koleksi karya','#koleksi'));
     }
-    copy.append(actions,footer);
+    copy.append(actions,footer,IslandMuseum.story(p.id,make,id=>{
+      // Direct links can be opened before the map or a saved dive is loaded.
+      if(moments.read(id))persist(passportStore.data);
+    }));
     show(p.type,p.title,[content]);
   }
   function renderCatalog(missing=false){
@@ -16210,10 +16717,39 @@ window.IslandPlay = (() => {
     const wall=button('journal-entry',null,()=>gallery.open());
     wall.id='passport-wall';wall.append(make('span','','Dinding foto'),make('span','',mountedPrints.length+'/3 ↗'));
     shared.append(stories,postcards,wall);
+    const notebook=button('journal-entry',null,openNotes);
+    notebook.id='passport-moments';
+    notebook.append(make('span','','Obrolan di teras'),make('span','',moments.recent().length+' ↗'));
+    shared.append(notebook);
     const safari=button('journal-entry',null,album);
     safari.append(make('span','','Safari foto Jingga'),make('span','',hunt.album.length+'/'+stops.length+' foto'));
     const diary=button('visitor-journal soft','Jurnal perjalanan',story.book);diary.disabled=!engine||failed;
     show('Pulau Karya','Paspor penjelajah',[story.identity(),tally,diary,make('h3','journal-heading','Perjalanan bersama'),shared,make('h3','journal-heading','Galeri · '+count+'/'+ids.length),list,make('h3','journal-heading','Laut'),seaList,make('h3','journal-heading','Permainan · '+journal.size+'/'+Object.keys(sites).length),field,make('h3','journal-heading','Lencana Sahabat Jingga'),safari,make('h3','journal-heading','Catatan lapangan · '+discoveries.size+'/'+trails.length),notes,a]);
+  }
+  function openNotes(){
+    const list=make('div','journal-lines');
+    for(const id of moments.recent()){
+      const item=button('journal-entry',null,()=>openNote(id));
+      item.dataset.memory=id;
+      item.append(make('span','',IslandMoments.notes[id][0][0]),make('span','',projects.get(id)?.title||'Jingga'));
+      list.append(item);
+    }
+    const hint=make('p','dlg-copy',list.childElementCount?'Pilih obrolan untuk dibaca lagi.':
+      'Buka pertanyaan di bawah karya atau main Tiru Jingga. Dhika akan punya cerita untukmu saat kamu mampir ke teras.');
+    const visit=button('soft','Kembali ke Paspor',passport);
+    const actions=make('div','dlg-actions');actions.append(button('primary','Lihat karya',catalog),visit);
+    show('Dhika','Obrolan di teras',[hint,list,actions]);
+  }
+  function openNote(id){
+    if(!moments.has(id))return;
+    const [[title],[line]]=IslandMoments.notes[id];
+    const letter=make('article','home-letter');letter.dataset.note=id;
+    letter.append(make('p','',line),make('strong','','Dhika'));
+    const actions=make('div','dlg-actions');
+    if(id==='jingga')actions.append(travelButton('primary','Temui Jingga',friends.jingga));
+    else actions.append(portfolioLink('primary','Buka karya','#karya/'+id));
+    actions.append(button('soft','Obrolan di teras',openNotes));
+    show(projects.get(id)?.title||'Jingga',title,[letter,actions]);
   }
   function confirmReset(){
     const a=make('div','dlg-actions'),status=make('p','save-note');
@@ -16326,7 +16862,7 @@ window.IslandPlay = (() => {
   $('#camera-close').addEventListener('click',()=>{cancelPhoto();syncUI();canvas.focus({preventScroll:true})});
   panel.addEventListener('close',()=>{
     if(panel.open)return;
-    duet.stop();endChat();
+    echo.stop();duet.stop();endChat();
     if(isPaused())return;
     previous=0;arrival.pause(false);syncUI();
     // Native dialogs restore focus before the queued close event. A quick
@@ -16338,7 +16874,7 @@ window.IslandPlay = (() => {
     restartLoop();
   });
   panel.addEventListener('cancel',event=>{if(portfolioVisible){event.preventDefault();closePanel()}});
-  panel.addEventListener('click',e=>{const r=panel.getBoundingClientRect();if(e.target===panel&&!panel.querySelector('.reloc-physical,.duet-dialog')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePanel()});
+  panel.addEventListener('click',e=>{const r=panel.getBoundingClientRect();if(e.target===panel&&!panel.querySelector('.reloc-physical,.duet-dialog,.echo-game')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closePanel()});
   window.addEventListener('hashchange',renderPortfolio);
   renderPortfolio();
   for(const id of ids){

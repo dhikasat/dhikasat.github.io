@@ -1399,6 +1399,27 @@ body.visitor-view{overflow:hidden;background:var(--dark)}
   .company-actions svg{width:17px;height:17px}
 }
 
+/* The script changes inside the same scene so both speakers stay in view. */
+#friend-talk,.friend-answer{text-align:left;overflow-wrap:anywhere}
+.friend-answer{
+  display:block;width:100%;min-height:48px;margin:8px 0;padding:10px 14px;
+  background:transparent;border:1px solid #546d5b;border-radius:6px;
+  font-size:1rem;line-height:1.35;font-weight:600;color:var(--ink)
+}
+.friend-answer:active{background:var(--lichen)}
+@media(hover:hover){.friend-answer:hover{background:#e9eed9}}
+.friend-quote{
+  margin:12px 0;padding-left:12px;border-left:3px solid #546d5b;
+  font:italic 1.25rem/1.32 var(--serif);color:#345646
+}
+.friend-project,.cat-play-tip{margin:0;font-size:.95rem;line-height:1.4}
+#panel .friend-conversation .friend-options button,#panel #cat-echo{
+  min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere
+}
+#panel:has(.friend-conversation) .dlg-strip{letter-spacing:0;text-transform:none}
+#panel:has(.friend-chat) #dialog-kicker{min-width:0;overflow-wrap:anywhere}
+.friend-conversation{overflow-wrap:anywhere}
+
 /* A 4:3 print on the same paper as the island passport. */
 #postcard-dialog{
   width:min(38rem,calc(100vw - 24px));max-width:calc(100vw - 12px);
@@ -1711,6 +1732,46 @@ body.resting{overflow:hidden;background:#142b27}
   #rest[data-speaking=true] .rest-bottom{padding-top:14px}
   #rest[data-speaking=true] .rest-exchange{max-width:min(560px,100%)}
 }
+
+/* Continue the exhibit text below its links. The native disclosure marker follows the question. */
+.project-story{min-width:0;margin-block:1rem .25rem;overflow-wrap:anywhere}
+.project-story .journal-heading{font:italic 500 1.45rem/1.22 var(--serif);color:var(--ink)}
+.project-story summary{
+  cursor:pointer;min-height:44px;padding-block:.7rem;
+  font:600 .97rem/1.42 var(--sans);color:#18513f
+}
+.project-story summary:focus-visible{outline:2px solid #18513f;outline-offset:2px}
+@media(hover:hover){
+  .project-story summary:hover{text-decoration:underline;text-underline-offset:.2em}
+}
+.project-story p{
+  max-width:62ch;margin:0 0 .7rem;padding-inline-start:1rem;
+  color:var(--ink);font:400 1rem/1.55 var(--sans);text-wrap:pretty
+}
+
+/* The cat stays visible above the controls, including on short landscape screens. */
+#panel:has(.echo-game)::backdrop{background:transparent}
+#panel:has(.echo-game){
+  position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:49dvh;
+  margin:0;border:0;border-radius:0;box-shadow:none;background:var(--cream);
+  padding:0 max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))
+}
+#panel:has(.echo-game) .dlg-strip{padding:0;max-width:48rem;margin:auto;min-height:44px}
+#panel:has(.echo-game) .dlg-strip button{min-width:44px;min-height:44px}
+#dialog-content:has(.echo-game){padding:8px 0 16px;max-width:48rem;margin:auto}
+#dialog-content:has(.echo-game) .dlg-title{font-size:clamp(1.4rem,5vw,2.2rem);margin:0 0 4px}
+.echo-status{font-size:1rem;line-height:1.4;margin:4px 0 9px}
+.echo-choices,.echo-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
+.echo-game button{min-height:44px;min-width:44px;line-height:1.25;overflow-wrap:anywhere}
+.echo-game [hidden]{display:none!important}
+.echo-sequence{margin:8px 0;padding-inline-start:1.5em}
+#panel:has(.echo-game) :focus-visible{outline:2px solid #1a493d;outline-offset:2px}
+@media(orientation:landscape) and (min-width:520px){
+  #panel:has(.echo-game){inset:0 0 0 auto;width:clamp(250px,33vw,420px);height:100dvh;max-height:none;
+    padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) 16px}
+  #dialog-content:has(.echo-game){padding-block:clamp(10px,calc(18vh - 65px),120px) 12px}
+}
+@media(max-height:400px){#dialog-content:has(.echo-game){padding-block:4px}.echo-status{margin-block:2px 5px}}
 
 #save-status{position:fixed;z-index:110;top:max(4.5rem,calc(env(safe-area-inset-top) + 3.5rem));left:50%;transform:translateX(-50%);max-width:min(92vw,26rem);min-height:44px;padding:.55rem 1rem;border:1px solid #663923;border-radius:8px;background:#fff2d2;color:#572d17;font:600 .9rem/1.3 var(--sans);box-shadow:0 3px 9px #152b2926}
 #save-status:focus-visible{outline:3px solid #152b29;outline-offset:3px}
